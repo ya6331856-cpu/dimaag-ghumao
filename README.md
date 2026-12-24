@@ -1,16 +1,23 @@
 # Dimaag Ghumao 🧠
 
-A mobile-first Hindi puzzle game designed as an offline-first Android app.
+An illustrated, touch-first trick puzzle game for Android and the web.
 
-## Included in this starter
-- Home screen, current puzzle screen, level map and settings
-- Supplied Level 14 riddle (🛺)
-- Starting state from the supplied game file: Level 14 and 170 coins
-- Local progress and coin saving on the device
-- Optional generated sound effects and small UI animations
-- PWA manifest and service-worker shell caching
-- Capacitor configuration for a later Android wrapper
-- GitHub Actions production build check on pushes to `main`
+## Game screen
+- Opens directly into a full-screen puzzle scene
+- Wooden frame and lined notebook-paper visual style
+- Level title, prompt, hint lightbulb, coins and bottom action controls
+- Original SVG cartoon scenes and interactive objects
+- Local coins, level completion, and in-progress puzzle state
+
+## Included playable sample puzzles
+- Level 322 — Light up all the numbers (tap six buttons)
+- Level 378 — Make her younger (remove the 9 candle)
+- Level 432 — Help the freezing family (close the window, then add logs)
+- Level 521 — Calm the angry fruits (tap each fruit)
+- Level 552 — Choose the correct maths answer (40)
+- Level 571 — Help the drummer (tap the bird, then a drum)
+
+The level framework is prepared for 2,000 levels, but only these six sample puzzles currently have complete scene art and interaction logic. More level-specific art, puzzles and verified answers must be added before a full 2,000-level release.
 
 ## Run locally
 ```bash
@@ -18,24 +25,14 @@ npm install
 npm run dev
 ```
 
-## Production build
+## Production web build
 ```bash
 npm run build
 npm run preview
 ```
 
-## Android build (next release stage)
-```bash
-npx cap add android
-npm run build
-npx cap sync android
-npx cap open android
-```
-
-Android signing, app bundle generation and Play Store release configuration are not included yet.
-
-## Puzzle content status
-The uploaded source contains the Level 14 riddle only. The level map is sized for 2,000 levels, but the other puzzle texts and verified answers still need to be added. Earlier levels are represented as completed to match the supplied Level 14 starting point; their original question text was not present in the upload.
+## Android test build
+The repository includes a GitHub Actions workflow that builds a debug APK and uploads it as a workflow artifact. The debug APK is for installation testing only. A signed release AAB, Play Store assets, privacy policy and final testing are still required before publishing.
 
 ## Backend
-Supabase is not used in this version. Coins and progress are stored locally on the device. Cloud backup, accounts and online leaderboards can be considered later.
+No Supabase is required for this offline-first build. Coins, completed levels and puzzle interactions are saved on the device. Cloud backup, login and global leaderboards can be added later if needed.
