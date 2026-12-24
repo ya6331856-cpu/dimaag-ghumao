@@ -371,12 +371,19 @@ function gen(n){
         const pool=['🍋','🍇','🍉','🍒','🥥','🥑','🍍','🍓','🥕','🌽','🍄','🥨'];
         const target=pool[rand(pool.length)];
         const list=mix([target,target,...mix(pool.filter(x=>x!==target)).slice(0,7+Math.min(5,d))]);
-        let found=0;
-        grid(list,list.length>12?36:45,(value)=>{
+        let firstIndex=null;
+        grid(list,list.length>12?36:45,(value,_,index)=>{
           if(value!==target){wrong();return}
-          found++;
-          if(found===2)win();
-          else say('One match found! Find the second one.');
+          if(firstIndex===null){
+            firstIndex=index;
+            if(I['g'+index])I['g'+index].e.style.opacity='.25';
+            say('One match found! Find the other matching object.');
+          }else if(index!==firstIndex){
+            if(I['g'+index])I['g'+index].e.style.opacity='.25';
+            win();
+          }else{
+            say('You already tapped that one. Find the other match!');
+          }
         });
       }
     },
@@ -412,7 +419,7 @@ function gen(n){
           {q:'What gets wetter while it dries?',a:'🧻',o:['🧻','🔥','🧊','🪨']},
           {q:'What has one eye but cannot see?',a:'🪡',o:['👁️','🪡','🕶️','🐟']},
           {q:'What has a neck but no head?',a:'🍾',o:['🧣','🍾','🧠','🪑']},
-          {q:'What goes up but never comes down?',a:'🎂',o:['🎈','🪁','🎂','🛗']}
+          {q:'What goes up but never comes down?',a:'AGE',o:['AGE','🎈','🪁','🛗']}
         ];
         const item=riddles[rand(riddles.length)];
         $('q').textContent=item.q;
@@ -425,9 +432,9 @@ function gen(n){
       go(){
         const choices=[
           {q:'Which object will float on water?',a:'🪵',o:['🪨','🪵','🔩','🧱']},
-          {q:'Which one is attracted to a magnet?',a:'🧲',o:['🧲','🪵','🧻','🪶']},
-          {q:'Which one can tell direction?',a:'🧭',o:['⏰','🧭','🌡️','🔦']},
-          {q:'Which object can make a shadow?',a:'🔦',o:['💨','🔦','🎵','🌈']}
+          {q:'Which object is attracted to a magnet?',a:'🔩',o:['🔩','🪵','🧻','🪶']},
+          {q:'Which tool tells the temperature?',a:'🌡️',o:['⏰','🧭','🌡️','🔦']},
+          {q:'Which object can light up a dark room?',a:'🔦',o:['🪞','🔦','🧦','🪶']}
         ];
         const item=choices[rand(choices.length)];
         $('q').textContent=item.q;
