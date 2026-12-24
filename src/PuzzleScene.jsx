@@ -170,29 +170,66 @@ function YoungScene({ removed, onAction }) {
   );
 }
 
+function FruitFace({ x, y, calm }) {
+  return (
+    <g>
+      <path d={`M ${x-17} ${y-7} l 11 4 M ${x+7} ${y-3} l 11 -4`} stroke="#171717" strokeWidth="5" strokeLinecap="round" />
+      <circle cx={x-11} cy={y+4} r="3.8" fill="#171717" />
+      <circle cx={x+12} cy={y+4} r="3.8" fill="#171717" />
+      {calm
+        ? <path d={`M ${x-10} ${y+21} Q ${x} ${y+31} ${x+10} ${y+21}`} fill="none" stroke="#171717" strokeWidth="4" strokeLinecap="round" />
+        : <path d={`M ${x-10} ${y+27} Q ${x} ${y+14} ${x+10} ${y+27}`} fill="none" stroke="#171717" strokeWidth="4" strokeLinecap="round" />}
+    </g>
+  );
+}
+
 function FruitsScene({ calmFruits, onAction }) {
-  const fruits = [
-    { id: "pear", x: 125, y: 273, r: 70, fill: "#6d9d3e", label: "🍐" },
-    { id: "mango", x: 238, y: 218, r: 82, fill: "#f5c52a", label: "🥭" },
-    { id: "apple", x: 338, y: 304, r: 70, fill: "#f14862", label: "🍎" },
-    { id: "carrot", x: 445, y: 226, r: 68, fill: "#f18b2b", label: "🥕" },
-    { id: "lemon", x: 511, y: 296, r: 54, fill: "#f5dd4a", label: "🍋" },
-  ];
+  const calm = (id) => calmFruits.includes(id);
   return (
     <div className="fruit-scene">
-      <div className="fruit-bowl">
-        {fruits.map((fruit) => {
-          const isCalm = calmFruits.includes(fruit.id);
-          return (
-            <button key={fruit.id} className={"fruit " + fruit.id + (isCalm ? " calm" : "")}
-              onClick={() => onAction("fruit", fruit.id)}
-              aria-label={"Calm " + fruit.id}>
-              <span>{fruit.label}</span>
-              <i>{isCalm ? "☺" : "☹"}</i>
-            </button>
-          );
-        })}
-      </div>
+      <svg className="scene-svg fruit-art" viewBox="0 0 620 570" role="img" aria-label="Five angry fruits in a bowl. Tap each fruit to calm it down.">
+        <ellipse cx="310" cy="445" rx="258" ry="31" fill="#8eaa5c" opacity=".3"/>
+        <path d="M53 330q8-48 58-42h400q51-5 57 44l-37 151q-17 63-93 68H188q-79-6-98-68z" fill="#d6e8a3" stroke="#263b21" strokeWidth="7"/>
+        <path d="M58 333q15-44 53-41h397q44-2 61 42" fill="none" stroke="#40562b" strokeWidth="10"/>
+        <g className="fruit-piece" onClick={() => onAction("fruit","pear")}>
+          <path d="M93 309q-41-32-20-91 17-49 66-48 42 1 54 46 12 41-16 77-17 23-84 16z" fill="#679d3c" stroke="#202a1c" strokeWidth="6"/>
+          <path d="M130 175q-15-36-3-56" stroke="#3c5425" strokeWidth="8" strokeLinecap="round"/>
+          <path d="M126 130q18-38 63-25-6 32-46 35z" fill="#46823b" stroke="#202a1c" strokeWidth="5"/>
+          <path d="M104 217q18 10 29 0m15 0q16 10 27 0" stroke="#1d2419" strokeWidth="5" fill="none"/>
+          <FruitFace x={132} y={231} calm={calm("pear")} />
+          <rect x="73" y="158" width="127" height="172" fill="transparent"/>
+        </g>
+        <g className="fruit-piece" onClick={() => onAction("fruit","mango")}>
+          <path d="M204 291q-45-42-19-113 25-67 97-69 75-2 95 65 20 67-28 117-52 47-145 0z" fill="#f4c52d" stroke="#252318" strokeWidth="6"/>
+          <path d="M284 118q-13-29 9-53" stroke="#3d5927" strokeWidth="8" strokeLinecap="round"/>
+          <path d="M287 72q38-28 72 0-25 27-62 16z" fill="#4d893f" stroke="#252318" strokeWidth="5"/>
+          <path d="M238 195q18 10 31-1m39 1q16 10 29-1" stroke="#222" strokeWidth="5" fill="none"/>
+          <FruitFace x={284} y={211} calm={calm("mango")} />
+          <rect x="185" y="106" width="205" height="224" fill="transparent"/>
+        </g>
+        <g className="fruit-piece" onClick={() => onAction("fruit","carrot")}>
+          <path d="M416 181q-10-25 7-49 25-34 53-5 36 36 13 100l-40 89q-13 21-28-1l-32-96q-17-50 27-67z" fill="#ed842d" stroke="#252019" strokeWidth="6"/>
+          <path d="M457 126q-18-35-1-58m7 58q11-41 42-44m-51 44q-33-26-53-5" stroke="#4e8b3e" strokeWidth="9" strokeLinecap="round" fill="none"/>
+          <FruitFace x={456} y={199} calm={calm("carrot")} />
+          <rect x="386" y="105" width="125" height="228" fill="transparent"/>
+        </g>
+        <g className="fruit-piece" onClick={() => onAction("fruit","lemon")}>
+          <path d="M497 286q-28-36 2-92 27-48 75-20 44 27 15 83-35 66-92 29z" fill="#f1d848" stroke="#292719" strokeWidth="6"/>
+          <path d="M550 187q9-31 30-38" stroke="#4c6b2a" strokeWidth="7" strokeLinecap="round"/>
+          <FruitFace x={547} y={238} calm={calm("lemon")} />
+          <rect x="481" y="159" width="127" height="166" fill="transparent"/>
+        </g>
+        <g className="fruit-piece" onClick={() => onAction("fruit","apple")}>
+          <path d="M248 325q-23-48 17-82 42-29 73 3 36-34 73-7 37 28 7 83-44 78-91 43-39 34-79-40z" fill="#ec3d5d" stroke="#261b1d" strokeWidth="7"/>
+          <path d="M336 247q-10-36 8-65" stroke="#374927" strokeWidth="9" strokeLinecap="round"/>
+          <path d="M345 202q38-20 61 3-23 30-53 20z" fill="#428341" stroke="#242b1d" strokeWidth="5"/>
+          <FruitFace x={337} y={309} calm={calm("apple")} />
+          <rect x="241" y="245" width="174" height="151" fill="transparent"/>
+        </g>
+        <path d="M61 337q245 88 499 0l-34 142q-20 72-91 76H189q-71-4-91-76z" fill="url(#bowlFill)" stroke="#263b21" strokeWidth="7"/>
+        <defs><linearGradient id="bowlFill" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="#e8f4bf"/><stop offset="1" stopColor="#bad77f"/></linearGradient></defs>
+        <path d="M83 473q226 78 454 0" fill="none" stroke="#9bb76c" strokeWidth="6"/>
+      </svg>
       <div className="fruit-counter">{calmFruits.length} / 5 fruits calm</div>
     </div>
   );
