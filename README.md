@@ -1,9 +1,9 @@
-# Rocky's Beach Brain
+# Mind Blowing
 
 ## APK banane ka tarika (GitHub)
 1. Is folder ki saari files (`.github` folder samet) apne repo ke root mein push karo.
 2. GitHub par **Actions** tab > **Build APK** khulega aur apne aap chalega.
-3. Run poora hone par neeche **rocky-apk** download karo, unzip karke `app-debug.apk` phone mein install karo.
+3. Run poora hone par neeche **mind-blowing-apk** download karo, unzip karke `app-debug.apk` phone mein install karo.
 
 ## Android Studio se
 Folder kholo, sync hone do, phir Build > Build APK(s).
