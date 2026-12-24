@@ -62,6 +62,7 @@ function App() {
   const [page, setPage] = useState("home");
   const [answer, setAnswer] = useState("");
   const [feedback, setFeedback] = useState("idle");
+  const [newlyCleared, setNewlyCleared] = useState(false);
   const [hintOpen, setHintOpen] = useState(false);
   const [toast, setToast] = useState("");
 
@@ -86,6 +87,7 @@ function App() {
   function goTo(nextPage) {
     setPage(nextPage);
     setFeedback("idle");
+    setNewlyCleared(false);
     setHintOpen(false);
     setAnswer("");
     if (save.soundEnabled) playTone("tap");
@@ -102,6 +104,7 @@ function App() {
   function checkAnswer(event) {
     event.preventDefault();
     if (!answer.trim()) {
+      setNewlyCleared(false);
       setFeedback("empty");
       return;
     }
@@ -110,12 +113,14 @@ function App() {
       return normalizeAnswer(item) === normalized;
     });
     if (!isCorrect) {
+      setNewlyCleared(false);
       setFeedback("wrong");
       if (save.soundEnabled) playTone("tap");
       return;
     }
     setFeedback("correct");
     if (!completed) {
+      setNewlyCleared(true);
       setSave(function (current) {
         if (current.completedLevels.indexOf(14) !== -1) return current;
         return {
@@ -124,6 +129,8 @@ function App() {
           completedLevels: current.completedLevels.concat([14]),
         };
       });
+    } else {
+      setNewlyCleared(false);
     }
     if (save.soundEnabled) playTone("win");
   }
@@ -134,6 +141,7 @@ function App() {
     setSave(FIRST_SAVE);
     setAnswer("");
     setFeedback("idle");
+    setNewlyCleared(false);
     notify("Progress reset ho gayi.");
   }
 
@@ -224,7 +232,7 @@ function App() {
             </div>
           </form>
 
-          {feedback === "correct" && <div className="feedback success" role="status"><span>🎉</span><div><strong>Bilkul sahi jawab!</strong><p>{puzzle.explanation} {completed ? "Tum ye level pehle hi clear kar chuke ho." : "10 coins tumhare account mein add hue."}</p></div></div>}
+          {feedback === "correct" && <div className="feedback success" role="status"><span>🎉</span><div><strong>Bilkul sahi jawab!</strong><p>{puzzle.explanation} {newlyCleared ? "10 coins tumhare account mein add hue." : "Tum ye level pehle hi clear kar chuke ho."}</p></div></div>}
           {feedback === "wrong" && <div className="feedback error" role="status"><span>🤔</span><div><strong>Thoda aur socho!</strong><p>Answer match nahi hua. Hint try karo aur dobara koshish karo.</p></div></div>}
           {feedback === "empty" && <p className="input-error">Pehle apna jawab likho.</p>}
 
