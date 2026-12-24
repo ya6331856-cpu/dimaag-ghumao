@@ -1,316 +1,335 @@
-import { useEffect, useState } from "react";
-import { LEVEL_BANK, TOTAL_LEVELS, getLevel } from "./data/levels.js";
+import React, { useEffect, useMemo, useState } from "react";
+import PuzzleScene from "./PuzzleScene.jsx";
+import { PLAYABLE_LEVELS, TOTAL_LEVELS } from "./data/levels.js";
 
-const SAVE_KEY = "dimaag-ghumao-save-v2";
-const FIRST_SAVE = {
+const SAVE_KEY = "dimaag-ghumao-brain-game-v3";
+const DEFAULT_SAVE = {
+  levelIndex: 0,
   coins: 170,
-  currentLevel: 14,
-  completedLevels: Array.from({ length: 13 }, function (_, index) { return index + 1; }),
-  soundEnabled: false,
+  completed: [],
+  rewardsClaimed: [],
+  soundEnabled: true,
 };
+
+const blankProgress = () => ({
+  numbers: [],
+  birdSelected: false,
+  solved: false,
+  windowClosed: false,
+  logsAdded: false,
+  removed: false,
+  calmFruits: [],
+});
 
 function readSave() {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return FIRST_SAVE;
-    const value = JSON.parse(raw);
+    const value = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+    if (!value) return DEFAULT_SAVE;
     return {
-      coins: Number.isFinite(value.coins) ? Math.max(0, value.coins) : FIRST_SAVE.coins,
-      currentLevel: Number.isFinite(value.currentLevel) ? Math.min(TOTAL_LEVELS, Math.max(1, value.currentLevel)) : FIRST_SAVE.currentLevel,
-      completedLevels: Array.isArray(value.completedLevels) ? value.completedLevels.filter(Number.isInteger) : FIRST_SAVE.completedLevels,
-      soundEnabled: Boolean(value.soundEnabled),
+      ...DEFAULT_SAVE,
+      ...value,
+      levelIndex: Math.max(0, Math.min(PLAYABLE_LEVELS.length - 1, Number(value.levelIndex) || 0)),
+      coins: Math.max(0, Number(value.coins) || DEFAULT_SAVE.coins),
+      completed: Array.isArray(value.completed) ? value.completed : [],
+      rewardsClaimed: Array.isArray(value.rewardsClaimed) ? value.rewardsClaimed : [],
     };
   } catch {
-    return FIRST_SAVE;
+    return DEFAULT_SAVE;
   }
 }
 
-function normalizeAnswer(value) {
-  return String(value || "")
-    .trim()
-    .replace(/\\s+/g, " ")
-    .replace(/[.!?।,]/g, "")
-    .toLocaleLowerCase("hi-IN");
+function isSolved(level, progress) {
+  switch (level.kind) {
+    case "numbers": return (progress.numbers || []).length === 6;
+    case "drummer": return Boolean(progress.solved);
+    case "freezing": return Boolean(progress.windowClosed && progress.logsAdded);
+    case "young": return Boolean(progress.removed);
+    case "fruits": return (progress.calmFruits || []).length === 5;
+    case "math": return Boolean(progress.solved);
+    default: return false;
+  }
 }
 
-function playTone(kind) {
+function playSound(type = "tap") {
   try {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
-    const context = new AudioContextClass();
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    const context = new Audio();
     const oscillator = context.createOscillator();
     const gain = context.createGain();
-    const now = context.currentTime;
     oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(kind === "win" ? 660 : 430, now);
-    if (kind === "win") oscillator.frequency.exponentialRampToValueAtTime(990, now + 0.16);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+    oscillator.frequency.value = type === "win" ? 760 : 460;
+    gain.gain.setValueAtTime(.001, context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.07, context.currentTime + .02);
+    gain.gain.exponentialRampToValueAtTime(.001, context.currentTime + .19);
     oscillator.connect(gain);
     gain.connect(context.destination);
-    oscillator.start(now);
-    oscillator.stop(now + 0.3);
-    oscillator.onended = function () { context.close(); };
-  } catch {
-    // Audio is optional; the game must continue silently if a device blocks it.
-  }
+    oscillator.start();
+    oscillator.stop(context.currentTime + .2);
+    oscillator.onended = () => context.close();
+  } catch {}
 }
 
-function App() {
+export default function App() {
   const [save, setSave] = useState(readSave);
-  const [page, setPage] = useState("home");
-  const [answer, setAnswer] = useState("");
-  const [feedback, setFeedback] = useState("idle");
-  const [newlyCleared, setNewlyCleared] = useState(false);
+  const [progressByLevel, setProgressByLevel] = useState({});
   const [hintOpen, setHintOpen] = useState(false);
-  const [toast, setToast] = useState("");
+  const [modal, setModal] = useState("");
+  const [notice, setNotice] = useState("");
+  const [showWalkthrough, setShowWalkthrough] = useState(false);
 
-  const puzzle = getLevel(14);
-  const completed = save.completedLevels.indexOf(14) !== -1;
-  const progress = Math.min(100, (save.completedLevels.length / TOTAL_LEVELS) * 100);
+  const level = PLAYABLE_LEVELS[save.levelIndex] || PLAYABLE_LEVELS[0];
+  const progress = progressByLevel[level.id] || blankProgress();
+  const solved = isSolved(level, progress);
+  const isCompleted = save.completed.includes(level.id);
 
-  useEffect(function () {
+  useEffect(() => {
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
   }, [save]);
 
-  useEffect(function () {
-    if (!toast) return undefined;
-    const timer = window.setTimeout(function () { setToast(""); }, 2300);
-    return function () { window.clearTimeout(timer); };
-  }, [toast]);
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timer = window.setTimeout(() => setNotice(""), 2400);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
-  function notify(message) {
-    setToast(message);
+  useEffect(() => {
+    if (solved && !isCompleted) {
+      setSave((current) => ({
+        ...current,
+        coins: current.coins + 10,
+        completed: current.completed.concat(level.id),
+      }));
+      setNotice("Shabash! +10 coins 🎉");
+      if (save.soundEnabled) playSound("win");
+    }
+  }, [solved, isCompleted, level.id, save.soundEnabled]);
+
+  function updateProgress(updater) {
+    setProgressByLevel((current) => {
+      const previous = current[level.id] || blankProgress();
+      const next = typeof updater === "function" ? updater(previous) : updater;
+      return { ...current, [level.id]: next };
+    });
   }
 
-  function goTo(nextPage) {
-    setPage(nextPage);
-    setFeedback("idle");
-    setNewlyCleared(false);
+  function act(action, value) {
+    if (solved) return;
+    if (save.soundEnabled) playSound();
+    switch (level.kind) {
+      case "numbers":
+        if (action === "number") updateProgress((p) => ({
+          ...p,
+          numbers: p.numbers.includes(value) ? p.numbers : p.numbers.concat(value),
+        }));
+        break;
+      case "drummer":
+        if (action === "bird") updateProgress((p) => ({ ...p, birdSelected: true }));
+        if (action === "drum") {
+          if (progress.birdSelected) updateProgress((p) => ({ ...p, solved: true }));
+          else setNotice("Pehle blue bird ko tap karo.");
+        }
+        break;
+      case "freezing":
+        if (action === "window") updateProgress((p) => ({ ...p, windowClosed: !p.windowClosed }));
+        if (action === "logs") {
+          if (!progress.windowClosed) setNotice("Pehle thandi hawa aane wali window band karo.");
+          else updateProgress((p) => ({ ...p, logsAdded: true }));
+        }
+        break;
+      case "young":
+        if (action === "candle") updateProgress((p) => ({ ...p, removed: true }));
+        break;
+      case "fruits":
+        if (action === "fruit") updateProgress((p) => ({
+          ...p,
+          calmFruits: p.calmFruits.includes(value) ? p.calmFruits : p.calmFruits.concat(value),
+        }));
+        break;
+      case "math":
+        if (action === "answer" && value === "40") updateProgress((p) => ({ ...p, solved: true }));
+        else if (action === "answer") setNotice("Ek baar BODMAS yaad karo!");
+        break;
+      default:
+        break;
+    }
+  }
+
+  function selectLevel(index) {
+    setSave((current) => ({ ...current, levelIndex: index }));
     setHintOpen(false);
-    setAnswer("");
-    if (save.soundEnabled) playTone("tap");
+    setShowWalkthrough(false);
+    setModal("");
   }
 
-  function toggleSound() {
-    setSave(function (current) {
-      const next = { ...current, soundEnabled: !current.soundEnabled };
-      if (next.soundEnabled) playTone("tap");
-      return next;
-    });
-  }
-
-  function checkAnswer(event) {
-    event.preventDefault();
-    if (!answer.trim()) {
-      setNewlyCleared(false);
-      setFeedback("empty");
+  function nextLevel(skip = false) {
+    if (!solved && !skip) {
+      setNotice("Pehle puzzle solve karo ya 50 coins se skip karo.");
       return;
     }
-    const normalized = normalizeAnswer(answer);
-    const isCorrect = puzzle.acceptedAnswers.some(function (item) {
-      return normalizeAnswer(item) === normalized;
-    });
-    if (!isCorrect) {
-      setNewlyCleared(false);
-      setFeedback("wrong");
-      if (save.soundEnabled) playTone("tap");
+    if (skip && save.coins < 50) {
+      setNotice("Skip karne ke liye 50 coins chahiye.");
       return;
     }
-    setFeedback("correct");
-    if (!completed) {
-      setNewlyCleared(true);
-      setSave(function (current) {
-        if (current.completedLevels.indexOf(14) !== -1) return current;
-        return {
-          ...current,
-          coins: current.coins + 10,
-          completedLevels: current.completedLevels.concat([14]),
-        };
-      });
-    } else {
-      setNewlyCleared(false);
+    const nextIndex = Math.min(PLAYABLE_LEVELS.length - 1, save.levelIndex + 1);
+    if (nextIndex === save.levelIndex) {
+      setNotice("Demo puzzles complete! More original levels will be added.");
+      return;
     }
-    if (save.soundEnabled) playTone("win");
+    setSave((current) => ({
+      ...current,
+      levelIndex: nextIndex,
+      coins: skip ? current.coins - 50 : current.coins,
+    }));
+    setHintOpen(false);
+    setShowWalkthrough(false);
   }
 
-  function resetProgress() {
-    const confirmed = window.confirm("Kya tum is phone par saved game progress reset karna chahte ho?");
-    if (!confirmed) return;
-    setSave(FIRST_SAVE);
-    setAnswer("");
-    setFeedback("idle");
-    setNewlyCleared(false);
-    notify("Progress reset ho gayi.");
+  function buyHint() {
+    if (hintOpen) {
+      setHintOpen(false);
+      return;
+    }
+    if (save.coins < 10) {
+      setNotice("Hint ke liye 10 coins chahiye.");
+      return;
+    }
+    setSave((current) => ({ ...current, coins: current.coins - 10 }));
+    setHintOpen(true);
   }
 
-  function Header() {
-    return (
-      <header className="topbar">
-        <button className="brand-button" onClick={() => goTo("home")} aria-label="Home par jao">
-          <span className="brand-icon">🧠</span>
-          <span className="brand-copy">
-            <span className="brand-kicker">BRAIN • PLAY • REPEAT</span>
-            <strong>Dimaag Ghumao</strong>
-          </span>
-        </button>
-        <div className="header-actions">
-          <div className="coin-chip"><span>🪙</span><strong>{save.coins}</strong></div>
-          <button className="icon-button" onClick={() => goTo("settings")} aria-label="Settings">⚙</button>
-        </div>
-      </header>
-    );
+  function claimGift() {
+    if (save.rewardsClaimed.includes(level.id)) {
+      setNotice("Is level ka gift tum le chuke ho.");
+      return;
+    }
+    setSave((current) => ({
+      ...current,
+      coins: current.coins + 25,
+      rewardsClaimed: current.rewardsClaimed.concat(level.id),
+    }));
+    setNotice("+25 free coins 🎁");
   }
 
-  function HomePage() {
-    return (
-      <>
-        <section className="welcome-line">
-          <div>
-            <p className="section-kicker">NAMASTE, PLAYER 👋</p>
-            <h1>Ready ho dimaag<br /><span>ghumane ke liye?</span></h1>
-          </div>
-          <div className="streak-orb" aria-label="2000 levels"><span>🏆</span><small>2K</small></div>
-        </section>
-
-        <section className="hero-card">
-          <div className="hero-glow" />
-          <div className="hero-content">
-            <span className="hero-tag">YOUR NEXT CHALLENGE</span>
-            <h2>Har sawaal ka<br />ek twist hai.</h2>
-            <p>Socho, samjho aur sahi jawab pakdo.</p>
-            <button className="primary-button" onClick={() => goTo("play")}>
-              {completed ? "Puzzle dobara dekho" : "Game shuru karo"} <span>→</span>
-            </button>
-          </div>
-          <div className="hero-art" aria-hidden="true"><span className="spark spark-one">✦</span><span className="spark spark-two">✧</span><span className="hero-emoji">🛺</span></div>
-          <div className="hero-bottom"><span>LEVEL 14</span><span>•</span><span>HINDI BRAIN TEASER</span></div>
-        </section>
-
-        <section className="stats-grid">
-          <div className="stat-card"><span className="stat-icon purple">🎯</span><div><strong>{save.completedLevels.length}</strong><small>Levels cleared</small></div></div>
-          <div className="stat-card"><span className="stat-icon gold">🪙</span><div><strong>{save.coins}</strong><small>Your coins</small></div></div>
-          <div className="stat-card"><span className="stat-icon blue">🧩</span><div><strong>{TOTAL_LEVELS.toLocaleString("en-IN")}</strong><small>Total levels</small></div></div>
-        </section>
-
-        <section className="progress-card">
-          <div className="section-heading"><div><p className="section-kicker">YOUR JOURNEY</p><h3>Level progress</h3></div><strong>14 / 2,000</strong></div>
-          <div className="progress-track"><span style={{ width: Math.max(progress, 0.7) + "%" }} /></div>
-          <p className="muted-note">Tumhara current puzzle Level 14 hai. Progress isi device par save hoti hai.</p>
-        </section>
-
-        <section className="quick-links">
-          <button className="quick-link" onClick={() => goTo("levels")}><span>🗺️</span><div><strong>Level map</strong><small>Apni journey dekho</small></div><b>→</b></button>
-          <button className="quick-link" onClick={() => goTo("settings")}><span>🔊</span><div><strong>Game settings</strong><small>Sound aur progress</small></div><b>→</b></button>
-        </section>
-      </>
-    );
+  function resetGame() {
+    if (!window.confirm("Kya tum apni saved progress reset karna chahte ho?")) return;
+    setSave(DEFAULT_SAVE);
+    setProgressByLevel({});
+    setHintOpen(false);
+    setModal("");
+    setNotice("Game reset ho gaya.");
   }
 
-  function PlayPage() {
-    return (
-      <section className="play-layout">
-        <button className="back-link" onClick={() => goTo("home")}>← Home par wapas</button>
-        <div className="play-heading">
-          <div><p className="section-kicker">BRAIN TEASER</p><h1>Level 14 <span>/ 2,000</span></h1></div>
-          <div className="level-badge">14</div>
-        </div>
-
-        <article className="puzzle-card">
-          <div className="puzzle-topline"><span className="live-dot" /> CURRENT PUZZLE <span className="puzzle-type">LOGIC</span></div>
-          <div className="puzzle-visual"><span>{puzzle.visual}</span><i>✦</i><b>?</b></div>
-          <p className="question-label">SAWAAL</p>
-          <h2>{puzzle.title}</h2>
-          <p className="question-caption">Dhyaan se dekho. Jawab sawaal mein hi chhupa hai.</p>
-
-          <form className="answer-form" onSubmit={checkAnswer}>
-            <label htmlFor="answer">Tumhara jawab</label>
-            <div className="answer-row">
-              <input id="answer" value={answer} onChange={function (event) { setAnswer(event.target.value); if (feedback !== "idle") setFeedback("idle"); }} placeholder="Jawab yahan likho..." autoComplete="off" maxLength={40} />
-              <button type="submit" className="check-button">Check <span>✓</span></button>
-            </div>
-          </form>
-
-          {feedback === "correct" && <div className="feedback success" role="status"><span>🎉</span><div><strong>Bilkul sahi jawab!</strong><p>{puzzle.explanation} {newlyCleared ? "10 coins tumhare account mein add hue." : "Tum ye level pehle hi clear kar chuke ho."}</p></div></div>}
-          {feedback === "wrong" && <div className="feedback error" role="status"><span>🤔</span><div><strong>Thoda aur socho!</strong><p>Answer match nahi hua. Hint try karo aur dobara koshish karo.</p></div></div>}
-          {feedback === "empty" && <p className="input-error">Pehle apna jawab likho.</p>}
-
-          <div className="puzzle-actions">
-            <button type="button" className="hint-button" onClick={function () { setHintOpen(!hintOpen); if (save.soundEnabled) playTone("tap"); }}>{hintOpen ? "Hint chhupao" : "💡 Hint dekho"}</button>
-            {feedback === "correct" && <span className="clear-label">✓ LEVEL CLEARED</span>}
-          </div>
-          {hintOpen && <div className="hint-panel"><span>💡</span><p>{puzzle.hint}</p></div>}
-        </article>
-
-        <div className="offline-note"><span>📴</span><p><strong>Offline ready</strong><br />Game progress tumhare phone mein save hoti hai.</p></div>
-        <div className="next-level-note"><span>🔒</span><p><strong>Agla level abhi locked hai</strong><br />Level 15 ka original puzzle content add hone par unlock hoga.</p></div>
-      </section>
-    );
-  }
-
-  function LevelsPage() {
-    return (
-      <section className="subpage">
-        <button className="back-link" onClick={() => goTo("home")}>← Home par wapas</button>
-        <p className="section-kicker">2,000 LEVEL JOURNEY</p>
-        <h1 className="subpage-title">Level map 🗺️</h1>
-        <p className="muted-note">Tumhara current level 14 hai. Jo puzzle content available hai, wahi playable dikhaya gaya hai.</p>
-        <div className="map-summary"><div><strong>{save.completedLevels.length}</strong><small>Cleared</small></div><div><strong>14</strong><small>Current</small></div><div><strong>{TOTAL_LEVELS - save.completedLevels.length}</strong><small>Remaining</small></div></div>
-        <div className="level-grid">
-          {Array.from({ length: 20 }, function (_, index) {
-            const number = index + 1;
-            const isDone = save.completedLevels.indexOf(number) !== -1;
-            const isCurrent = number === 14;
-            const isPlayable = Boolean(getLevel(number));
-            return (
-              <button key={number} className={"level-tile " + (isDone ? "done" : "") + (isCurrent ? " current" : "") + (!isDone && !isPlayable ? " locked" : "")} onClick={function () { if (isPlayable) goTo("play"); else notify(isDone ? "Is level ka puzzle text source file mein nahi mila." : "Is level ka puzzle abhi add nahi hua."); }} aria-label={"Level " + number}>
-                {isDone ? "✓" : isPlayable ? number : "🔒"}
-              </button>
-            );
-          })}
-        </div>
-        <p className="map-footnote">Map 2,000 levels ke liye ready hai. Abhi uploaded source mein Level 14 ka puzzle hi available hai.</p>
-      </section>
-    );
-  }
-
-  function SettingsPage() {
-    return (
-      <section className="subpage">
-        <button className="back-link" onClick={() => goTo("home")}>← Home par wapas</button>
-        <p className="section-kicker">MAKE IT YOURS</p>
-        <h1 className="subpage-title">Settings ⚙️</h1>
-        <div className="settings-card">
-          <div className="setting-row"><div className="setting-icon">🔊</div><div className="setting-copy"><strong>Game sounds</strong><small>Buttons aur correct answer par sound</small></div><button className={"toggle " + (save.soundEnabled ? "on" : "")} onClick={toggleSound} role="switch" aria-checked={save.soundEnabled}><span /></button></div>
-          <div className="setting-row"><div className="setting-icon">💾</div><div className="setting-copy"><strong>Offline save</strong><small>Progress isi phone mein save hoti hai</small></div><span className="status-pill">ON</span></div>
-          <div className="setting-row"><div className="setting-icon">☁️</div><div className="setting-copy"><strong>Cloud backup</strong><small>Login / Supabase abhi zaroori nahi</small></div><span className="status-pill neutral">LATER</span></div>
-        </div>
-        <div className="danger-card"><div><strong>Reset game progress</strong><p>Coins aur saved progress ko is device par reset karega.</p></div><button onClick={resetProgress}>Reset</button></div>
-        <p className="version-note">Dimaag Ghumao • Early build 0.1.0</p>
-      </section>
-    );
-  }
+  const completedCount = save.completed.length;
+  const currentHint = useMemo(() => level.hint, [level]);
 
   return (
-    <div className="app-shell">
-      <div className="ambient ambient-a" /><div className="ambient ambient-b" />
-      {Header()}
-      <main className="main-content">
-        {page === "home" && HomePage()}
-        {page === "play" && PlayPage()}
-        {page === "levels" && LevelsPage()}
-        {page === "settings" && SettingsPage()}
-      </main>
-      <nav className="bottom-nav" aria-label="Main navigation">
-        <button className={page === "home" ? "active" : ""} onClick={() => goTo("home")}><span>⌂</span><small>Home</small></button>
-        <button className={page === "play" ? "active" : ""} onClick={() => goTo("play")}><span>▶</span><small>Play</small></button>
-        <button className={page === "levels" ? "active" : ""} onClick={() => goTo("levels")}><span>▦</span><small>Levels</small></button>
-        <button className={page === "settings" ? "active" : ""} onClick={() => goTo("settings")}><span>⚙</span><small>Settings</small></button>
-      </nav>
-      {toast && <div className="toast" role="status">{toast}</div>}
-    </div>
+    <main className="game-viewport">
+      <div className="wood-frame">
+        <section className="notebook-paper">
+          <div className="paper-holes" aria-hidden="true">
+            {Array.from({ length: 10 }, (_, index) => <span key={index} />)}
+          </div>
+
+          <header className="level-header">
+            <div className="left-tools">
+              <button className="round-tool gear-tool" onClick={() => setModal("settings")} aria-label="Settings">⚙</button>
+              <button className="round-tool menu-tool" onClick={() => setModal("levels")} aria-label="Level list">•••</button>
+            </div>
+            <div className="level-title">
+              <strong>LEVEL {level.id}</strong>
+              <small>{completedCount} / {TOTAL_LEVELS} CLEARED</small>
+            </div>
+            <button className="hint-meter" onClick={buyHint} aria-label="Hint lightbulb">
+              <span className="meter-fill" style={{ width: Math.min(100, (save.coins / 200) * 100) + "%" }} />
+              <span className="bulb">💡</span>
+            </button>
+            <div className="coin-count">🪙 {save.coins}</div>
+          </header>
+
+          <div className="pink-divider" />
+          <section className="prompt-block">
+            <h1>{level.prompt}</h1>
+            {showWalkthrough && <p className="walkthrough-line">TRY THIS: {level.solution}</p>}
+          </section>
+
+          <section className="puzzle-stage">
+            <PuzzleScene level={level} progress={progress} onAction={act} />
+          </section>
+
+          {hintOpen && (
+            <div className="hint-card">
+              <span>💡</span>
+              <p>{currentHint}</p>
+              <button onClick={() => setHintOpen(false)} aria-label="Close hint">×</button>
+            </div>
+          )}
+
+          {solved && (
+            <div className="success-banner" role="status">
+              <span>⭐</span>
+              <div><strong>LEVEL COMPLETE!</strong><small>{level.explanation}</small></div>
+              <button onClick={() => nextLevel(false)}>NEXT →</button>
+            </div>
+          )}
+
+          <footer className="game-controls">
+            <div className="control-hint">
+              <small>💡 ×10</small>
+              <button className="action-circle magnifier" onClick={buyHint} aria-label="Get hint">⌕</button>
+            </div>
+            <button className={"gift-control " + (save.rewardsClaimed.includes(level.id) ? "claimed" : "")}
+              onClick={claimGift} aria-label="Claim gift">
+              <span>🎁</span><small>+25</small>
+            </button>
+            <button className={"video-control " + (showWalkthrough ? "active" : "")}
+              onClick={() => setShowWalkthrough((v) => !v)} aria-label="Walkthrough">
+              <span>▣</span><i>▶</i>
+            </button>
+            <div className="control-next">
+              <small>🪙 ×50</small>
+              <button className="action-circle next-circle" onClick={() => nextLevel(!solved)} aria-label="Next level">
+                {solved ? "▶▶" : "⏭"}
+              </button>
+            </div>
+          </footer>
+        </section>
+      </div>
+
+      {modal === "levels" && (
+        <div className="modal-backdrop" onClick={() => setModal("")}>
+          <section className="game-modal level-modal" onClick={(event) => event.stopPropagation()}>
+            <button className="modal-close" onClick={() => setModal("")}>×</button>
+            <p className="modal-eyebrow">PUZZLE COLLECTION</p>
+            <h2>Choose a level</h2>
+            <div className="level-picker">
+              {PLAYABLE_LEVELS.map((item, index) => (
+                <button key={item.id} className={index === save.levelIndex ? "selected" : ""} onClick={() => selectLevel(index)}>
+                  <strong>{item.id}</strong><span>{item.prompt}</span>
+                  {save.completed.includes(item.id) && <i>✓</i>}
+                </button>
+              ))}
+            </div>
+            <p className="modal-footnote">Abhi 6 playable sample puzzles diye gaye hain. Level system 2,000 levels ke liye ready hai.</p>
+          </section>
+        </div>
+      )}
+
+      {modal === "settings" && (
+        <div className="modal-backdrop" onClick={() => setModal("")}>
+          <section className="game-modal settings-modal" onClick={(event) => event.stopPropagation()}>
+            <button className="modal-close" onClick={() => setModal("")}>×</button>
+            <p className="modal-eyebrow">GAME SETTINGS</p>
+            <h2>Settings ⚙</h2>
+            <div className="setting-line"><span>Sound effects</span><button className={"switch " + (save.soundEnabled ? "on" : "")} onClick={() => setSave((s) => ({ ...s, soundEnabled: !s.soundEnabled }))}><i /></button></div>
+            <div className="setting-line"><span>Coins</span><strong>🪙 {save.coins}</strong></div>
+            <div className="setting-line"><span>Levels cleared</span><strong>{completedCount}</strong></div>
+            <button className="reset-button" onClick={resetGame}>Reset saved progress</button>
+          </section>
+        </div>
+      )}
+
+      {notice && <div className="game-toast">{notice}</div>}
+    </main>
   );
 }
-
-export default App;
