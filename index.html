@@ -183,26 +183,291 @@ const L=[
   const lit=(x,y)=>d.style.background=`radial-gradient(circle at ${x}px ${y}px,transparent 55px,#0b0820 95px)`;lit(160,150);st.onpointermove=v=>{const r=st.getBoundingClientRect();lit(v.clientX-r.x,v.clientY-r.y)}}}
 ];
 function gen(n){
-  const type=(n-18)%8,d=Math.min(5,(n-18)/14|0);let s;
-  const rand=m=>(s=(s*48271)%2147483647)%m,reset=()=>{s=n*7919+13;rand(9);rand(9)};
-  const mix=a=>{for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-  const nums=c=>{const set=new Set();while(set.size<c)set.add(1+rand(50+d*150));return[...set]};
-  const grid=(list,size,tap)=>{const cols=Math.ceil(Math.sqrt(list.length)),rows=Math.ceil(list.length/cols);list.forEach((c,i)=>add('g'+i,c,(i%cols+.5)*100/cols,12+(Math.floor(i/cols)+.5)*76/rows,size,{tap:v=>tap(v,c,i)}))};
-  const options=ans=>{const set=new Set([ans]);while(set.size<4){const v=ans+rand(21)-10;if(v>=0)set.add(v)}mix([...set]).forEach((v,i)=>add('o'+i,String(v),14+i*24,85,40,{tap:v===ans?()=>win():wrong}))};
-  const inOrder=(list,want)=>{let k=0;grid(list,list.length>6?40:54,(v,c)=>{if(v.e.style.opacity==='0.2')return;if(c!==want[k]){k=0;Object.values(I).forEach(x=>x.e.style.opacity=1);return wrong()}v.e.style.opacity=.2;beep(400+k*60);if(++k===want.length)win()})};
-  reset();const big=rand(2),up=rand(2);
-  const Q=[big?'Tap the number with the BIGGEST value':'Tap the number that looks SMALLEST','Find the odd one out','Count the frogs: how many 🐸?','Solve it',up?'Tap from small to big':'Tap from big to small','Find the key and tap it','Remember the order, then tap the same way','What number comes next?'][type];
-  const H=['Read again: value or size?','Look at each one carefully.','Only frogs count.','Multiply first, then add.','Do not rush. Read them all.','Move the boxes.','Press retry if you slip.','How much does it grow each time?'][type];
-  return{q:Q,h:H,go(){reset();rand(2);rand(2);
-    if(type===0){const a=nums(4+d),sizes=mix(a.map((_,i)=>26+i*9)),goal=big?a.indexOf(Math.max(...a)):sizes.indexOf(Math.min(...sizes));a.forEach((v,i)=>add('n'+i,String(v),22+(i%3)*28,18+Math.floor(i/3)*26+rand(8),sizes[i],{tap:i===goal?()=>win():wrong}))}
-    else if(type===1){const p=[['😀','😃'],['🍎','🍅'],['🌕','🌝'],['🐵','🙈'],['🍋','🍌'],['⚽','🏐'],['🌲','🎄'],['🕐','🕜']][rand(8)],len=9+d*4,odd=rand(len);grid(Array.from({length:len},(_,i)=>p[i===odd?1:0]),len>20?34:44,(v,c,i)=>i===odd?win():wrong())}
-    else if(type===2){const f=3+rand(4+d),o=4+rand(5+d);grid(mix([...Array(f).fill('🐸'),...Array.from({length:o},()=>['🥝','🥒','🍀','🐢'][rand(4)])]),32,()=>say('Tap a number below'));Object.values(I).forEach(x=>put(x,x.x,x.y*.75));options(f)}
-    else if(type===3){const a=2+rand(9+d*5),b=2+rand(8+d),c=2+rand(8);add('e',a+' + '+b+' × '+c,50,35,48);options(a+b*c)}
-    else if(type===4){const a=nums(4+Math.min(5,d)).map(String);inOrder(a,[...a].sort((x,y)=>up?x-y:y-x))}
-    else if(type===5){const c=6+d,k=rand(c);const pos=i=>[20+(i%3)*30,18+Math.floor(i/3)*22];add('k','🔑',...pos(k),40,{tap:()=>win()});for(let i=0;i<c;i++)add('b'+i,'📦',...pos(i),72,{drag:1})}
-    else if(type===6){const a=mix(['🍎','🍌','🍇','🍉','🥭','🍓','🍍','🥥','🍒']).slice(0,3+Math.min(4,d)),list=mix([...a]);let t=2+a.length;say('Remember: '+a.join(' '));every(()=>{if(--t===0){say('Now tap!');inOrder(list,a)}},1000)}
-    else{const a=1+rand(20),step=2+rand(5+d*3),grow=d>1?rand(3):0;const seq=[a];for(let i=1;i<5;i++)seq.push(seq[i-1]+step+grow*(i-1));add('e',seq.slice(0,4).join(', ')+', ?',50,35,34);options(seq[4])}
-  }}}
+  const type=(n-18)%16;
+  const d=Math.min(10,Math.floor((n-18)/16));
+  let seed=n*7919+13;
+  const rand=max=>{seed=(seed*48271)%2147483647;return seed%max};
+  const mix=list=>{for(let i=list.length-1;i>0;i--){const j=rand(i+1);[list[i],list[j]]=[list[j],list[i]]}return list};
+  const nums=count=>{const out=new Set();while(out.size<count)out.add(1+rand(80+d*220));return [...out]};
+  const grid=(list,size,tap)=>{
+    const cols=Math.ceil(Math.sqrt(list.length));
+    const rows=Math.ceil(list.length/cols);
+    list.forEach((item,i)=>add('g'+i,item,(i%cols+.5)*100/cols,12+(Math.floor(i/cols)+.5)*76/rows,size,{tap:(v)=>tap(v,item,i)}));
+  };
+  const options=answer=>{
+    const choices=new Set([answer]);
+    const spread=10+d*5;
+    while(choices.size<4){
+      const offset=1+rand(spread);
+      const value=answer+(rand(2)?offset:-offset);
+      if(value>=0)choices.add(value);
+    }
+    mix([...choices]).forEach((value,i)=>add('opt'+i,String(value),14+i*24,85,40,{tap:value===answer?()=>win():wrong}));
+  };
+  const inOrder=(shown,answer)=>{
+    let step=0;
+    grid(shown,shown.length>20?34:48,(item)=>{
+      if(item!==answer[step]){
+        step=0;
+        Object.values(I).forEach(obj=>{if(obj.e&&obj.e.isConnected)obj.e.style.opacity=1});
+        wrong();
+        return;
+      }
+      const found=Object.values(I).find(obj=>obj.e&&obj.e.isConnected&&obj.e.textContent===item&&obj.e.style.opacity!=='0.2');
+      if(found)found.e.style.opacity='.2';
+      beep(390+step*55);
+      step++;
+      if(step===answer.length)win();
+    });
+  };
+
+  const puzzles=[
+    {
+      q:'Find the largest value — ignore the symbol size.',
+      h:'Numbers matter here, not how large they are drawn.',
+      go(){
+        const values=nums(4+Math.min(5,d));
+        const sizes=mix(values.map((_,i)=>28+i*7));
+        const goal=values.indexOf(Math.max(...values));
+        values.forEach((value,i)=>add('v'+i,String(value),18+(i%3)*32,23+Math.floor(i/3)*38,sizes[i],{tap:i===goal?()=>win():wrong}));
+      }
+    },
+    {
+      q:'One symbol is different. Find it!',
+      h:'Compare the tiny details, not just the colour.',
+      go(){
+        const pairs=[
+          ['😀','😃'],['🍎','🍅'],['🌕','🌝'],['🐵','🙈'],
+          ['🍋','🍌'],['⚽','🏐'],['🌲','🎄'],['🕐','🕜'],
+          ['🔑','🗝️'],['🐟','🐬'],['🚗','🚕'],['⭐','🌟']
+        ];
+        const pair=pairs[rand(pairs.length)];
+        const count=9+d*2, odd=rand(count);
+        grid(Array.from({length:count},(_,i)=>pair[i===odd?1:0]),count>22?33:44,(_,__,i)=>i===odd?win():wrong());
+      }
+    },
+    {
+      q:'Count the frogs hiding among the objects.',
+      h:'Only count frogs. Ignore the green objects that look similar.',
+      go(){
+        const frogs=3+rand(4+d);
+        const others=5+rand(5+d);
+        const list=mix([...Array(frogs).fill('🐸'),...Array.from({length:others},()=>['🥝','🥒','🍀','🐢','🫛'][rand(5)])]);
+        grid(list,32,()=>{});
+        options(frogs);
+      }
+    },
+    {
+      q:'Solve the mixed-operation challenge.',
+      h:'Remember the order of operations. Multiplication comes before addition.',
+      go(){
+        let expression,answer;
+        if(d<3){
+          const a=2+rand(9+d*3),b=2+rand(8+d*2),c=2+rand(8);
+          expression=a+' + '+b+' × '+c;
+          answer=a+b*c;
+        }else{
+          const a=2+rand(5+d),b=2+rand(7),c=2+rand(8),e=2+rand(6);
+          expression=a+' × '+b+' + '+c+' × '+e;
+          answer=a*b+c*e;
+        }
+        add('equation',expression,50,35,d>5?34:43);
+        options(answer);
+      }
+    },
+    {
+      q:'Tap the numbers in the correct order.',
+      h:'Read the direction carefully. Start with the smallest number.',
+      go(){
+        const values=nums(4+Math.min(6,d)).map(String);
+        const answer=[...values].sort((a,b)=>Number(a)-Number(b));
+        const shown=mix([...values]);
+        say('Arrange them from smallest to largest.');
+        inOrder(shown,answer);
+      }
+    },
+    {
+      q:'The key is hidden. Move the boxes away!',
+      h:'Drag every box out of the way. The key is underneath.',
+      go(){
+        const x=50,y=49;
+        add('hiddenKey','🔑',x,y,48,{tap:()=>win()});
+        const count=7+d*2;
+        for(let i=0;i<count;i++){
+          const bx=47+rand(9),by=43+rand(12);
+          add('cover'+i,['📦','🧰','🪵','🎁'][rand(4)],bx,by,68,drag({sx:bx,sy:by,drop:box=>{if(far(box)){box.e.remove();beep(520)}}}));
+        }
+      }
+    },
+    {
+      q:'Remember the symbols, then repeat the sequence.',
+      h:'Watch carefully. The symbols will move before you repeat them.',
+      go(){
+        const pool=['🍎','🎈','🔔','🦋','🌙','🍀','🚀','💎','🐚','⚽','🌵','🎲'];
+        const answer=mix([...pool]).slice(0,4+Math.min(5,d));
+        const shown=mix([...answer]);
+        const cols=Math.ceil(Math.sqrt(shown.length));
+        shown.forEach((item,i)=>add('memory'+i,item,(i%cols+.5)*100/cols,20+(Math.floor(i/cols)+.5)*24,48));
+        let timer;
+        timer=every(()=>{
+          clearInterval(timer);
+          shown.forEach((_,i)=>{if(I['memory'+i])I['memory'+i].e.remove()});
+          say('Now repeat the original order!');
+          inOrder(mix([...answer]),answer);
+        },Math.max(1000,2400-d*125));
+        say('Memorise: '+answer.join('  '));
+      }
+    },
+    {
+      q:'What number completes the sequence?',
+      h:'Look at how the gap changes between each number.',
+      go(){
+        const rule=rand(3),start=1+rand(12+d*3);
+        let sequence=[start];
+        if(rule===0){
+          const step=2+rand(5+d*2);
+          for(let i=1;i<5;i++)sequence.push(sequence[i-1]+step);
+        }else if(rule===1){
+          let step=2+rand(4+d);
+          for(let i=1;i<5;i++){sequence.push(sequence[i-1]+step);step+=1+rand(2)}
+        }else{
+          const factor=2+(d>4?rand(2):0);
+          for(let i=1;i<5;i++)sequence.push(sequence[i-1]*factor);
+        }
+        add('sequence',sequence.slice(0,4).join('   ,   ')+'   ,   ?',50,34,d>5?29:36);
+        options(sequence[4]);
+      }
+    },
+    {
+      q:'Unlock the door. Find the correct key!',
+      h:'Drag the key to the lock. The coin is only a distraction.',
+      go(){
+        add('lock','🔒',76,45,86);
+        add('key','🔑',20,72,57,drag({drop:()=>{if(near('key','lock',90)){set('lock','🔓');win()}else wrong()}}));
+        add('coin','🪙',50,78,60,drag({drop:()=>say('That is not a key!')}));
+        add('toy','🧸',80,78,60,drag({drop:()=>say('The teddy cannot unlock it!')}));
+      }
+    },
+    {
+      q:'Repeat the arrow pattern in the same order.',
+      h:'Memorise the arrows before tapping them.',
+      go(){
+        const pool=['⬆️','➡️','⬇️','⬅️','↗️','↘️','↙️','↖️'];
+        const answer=Array.from({length:4+Math.min(5,d)},()=>pool[rand(pool.length)]);
+        say('Remember: '+answer.join('   '));
+        const shown=mix([...answer]);
+        let timer;
+        timer=every(()=>{
+          clearInterval(timer);
+          say('Repeat the arrows!');
+          inOrder(shown,answer);
+        },Math.max(1100,2300-d*110));
+      }
+    },
+    {
+      q:'Find the matching pair. Tap both identical objects.',
+      h:'Only one symbol appears exactly twice.',
+      go(){
+        const pool=['🍋','🍇','🍉','🍒','🥥','🥑','🍍','🍓','🥕','🌽','🍄','🥨'];
+        const target=pool[rand(pool.length)];
+        const list=mix([target,target,...mix(pool.filter(x=>x!==target)).slice(0,7+Math.min(5,d))]);
+        let found=0;
+        grid(list,list.length>12?36:45,(value)=>{
+          if(value!==target){wrong();return}
+          found++;
+          if(found===2)win();
+          else say('One match found! Find the second one.');
+        });
+      }
+    },
+    {
+      q:'Cook the meal. Do the steps in the right order!',
+      h:'Put the ingredient in the pan first. Then turn on the flame.',
+      go(){
+        const state={ingredient:false};
+        add('pan','🍳',50,48,105);
+        add('food','🥚',19,74,62,drag({drop:()=>{if(near('food','pan',95)){state.ingredient=true;set('pan','🍳');set('food','🍳');say('Good! Now turn on the flame.')}else say('Move the ingredient into the pan.')}}));
+        add('fire','🔥',78,76,72,{tap:()=>{if(state.ingredient){set('pan','🍳');set('fire','✨');win()}else say('The pan is empty! Add the ingredient first.')}});
+        add('salt','🧂',20,22,54,drag({drop:()=>say('Salt alone is not the meal!')}));
+      }
+    },
+    {
+      q:'How many stars are hidden among the moons?',
+      h:'Some symbols are very similar. Count only the five-point stars.',
+      go(){
+        const count=4+rand(4+d);
+        const others=7+rand(7+d);
+        const list=mix([...Array(count).fill('⭐'),...Array.from({length:others},()=>['🌙','🌛','🌜','☀️','🌑'][rand(5)])]);
+        grid(list,34,()=>{});
+        options(count);
+      }
+    },
+    {
+      q:'Which answer solves this riddle?',
+      h:'Think about what the object does, not what it looks like.',
+      go(){
+        const riddles=[
+          {q:'What has keys but cannot open a door?',a:'🎹',o:['🔑','🎹','🚪','🧸']},
+          {q:'What has a face and two hands but no arms?',a:'🕒',o:['👤','🧤','🕒','🪞']},
+          {q:'What gets wetter while it dries?',a:'🧻',o:['🧻','🔥','🧊','🪨']},
+          {q:'What has one eye but cannot see?',a:'🪡',o:['👁️','🪡','🕶️','🐟']},
+          {q:'What has a neck but no head?',a:'🍾',o:['🧣','🍾','🧠','🪑']},
+          {q:'What goes up but never comes down?',a:'🎂',o:['🎈','🪁','🎂','🛗']}
+        ];
+        const item=riddles[rand(riddles.length)];
+        $('q').textContent=item.q;
+        mix([...item.o]).forEach((value,i)=>add('riddle'+i,value,20+i*20,66,64,{tap:value===item.a?()=>win():wrong}));
+      }
+    },
+    {
+      q:'Which object will float on water?',
+      h:'Think about the material. Heavy-looking is not always the answer.',
+      go(){
+        const choices=[
+          {q:'Which object will float on water?',a:'🪵',o:['🪨','🪵','🔩','🧱']},
+          {q:'Which one is attracted to a magnet?',a:'🧲',o:['🧲','🪵','🧻','🪶']},
+          {q:'Which one can tell direction?',a:'🧭',o:['⏰','🧭','🌡️','🔦']},
+          {q:'Which object can make a shadow?',a:'🔦',o:['💨','🔦','🎵','🌈']}
+        ];
+        const item=choices[rand(choices.length)];
+        $('q').textContent=item.q;
+        mix([...item.o]).forEach((value,i)=>add('choice'+i,value,20+i*20,65,65,{tap:value===item.a?()=>win():wrong}));
+      }
+    },
+    {
+      q:'Release the button at exactly the right moment!',
+      h:'Hold the flame. Count the beats, then release at the target.',
+      go(){
+        const target=4+Math.min(4,d);
+        const flame=add('hold','🔥',50,55,110);
+        let count=0,timer=null;
+        say('Hold and release on '+target+'!');
+        flame.e.addEventListener('pointerdown',()=>{
+          if(done)return;
+          count=0;
+          if(timer)clearInterval(timer);
+          timer=every(()=>{
+            count++;
+            set('hold',String(count));
+            say('Count: '+count);
+            if(count>target+1){clearInterval(timer);timer=null;say('Too late! Try again.')}
+          },320);
+        });
+        flame.e.addEventListener('pointerup',()=>{
+          if(timer){clearInterval(timer);timer=null}
+          if(count===target)win();
+          else if(count<target)wrong();
+          else say('Too late! Try again.');
+        });
+        flame.e.addEventListener('pointercancel',()=>{
+          if(timer){clearInterval(timer);timer=null}
+        });
+      }
+    }
+  ];
+  const selected=puzzles[type]||puzzles[0];
+  return {q:selected.q,h:selected.h,go:selected.go};
+}
 const ensure=n=>{while(L.length<=n+1)L.push(gen(L.length))};
 let timers=[];const every=(f,ms)=>{const t=setInterval(f,ms);timers.push(t);return t};
 const set2=(id,ch)=>I[id].e.firstChild.textContent=ch;
