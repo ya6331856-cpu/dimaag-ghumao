@@ -385,10 +385,35 @@ function gen(n){
       q:'Unlock the door. Find the correct key!',
       h:'Drag the key to the lock. The coin is only a distraction.',
       go(){
-        add('lock','🔒',76,45,86);
-        add('key','🔑',20,72,57,drag({drop:()=>{if(near('key','lock',90)){set('lock','🔓');win()}else wrong()}}));
-        add('coin','🪙',50,78,60,drag({drop:()=>say('That is not a key!')}));
-        add('toy','🧸',80,78,60,drag({drop:()=>say('The teddy cannot unlock it!')}));
+        const rounds=1+Math.floor(Math.log2(d+1));
+        const decoys=Math.min(18,d);
+        let round=0;
+        const clearRound=()=>{
+          Object.keys(I).filter(k=>k==='lock'||k==='key'||k==='coin'||k==='toy'||k.startsWith('decoyKey')).forEach(k=>{
+            if(I[k].e&&I[k].e.isConnected)I[k].e.remove();
+            delete I[k];
+          });
+        };
+        const showRound=()=>{
+          clearRound();
+          add('lock','🔒',78,43,86);
+          add('key','🔑',16,72,56,drag({drop:()=>{
+            if(near('key','lock',90)){
+              set('lock','🔓');
+              round++;
+              if(round>=rounds){win();return}
+              say('Lock '+round+' of '+rounds+' opened! Find the next key.');
+              showRound();
+            }else wrong();
+          }}));
+          add('coin','🪙',50,78,60,drag({drop:()=>say('That is not a key!')}));
+          add('toy','🧸',80,78,60,drag({drop:()=>say('The teddy cannot unlock it!')}));
+          for(let i=0;i<decoys;i++){
+            const x=8+rand(84),y=12+rand(72);
+            add('decoyKey'+i,'🔑',x,y,38,{tap:wrong});
+          }
+        };
+        showRound();
       }
     },
     {
@@ -434,11 +459,32 @@ function gen(n){
       q:'Cook the meal. Do the steps in the right order!',
       h:'Put the ingredient in the pan first. Then turn on the flame.',
       go(){
-        const state={ingredient:false};
+        const steps=1+Math.floor(Math.log2(d+1));
+        const state={step:0,ready:false};
+        const ingredients=['🥚','🥕','🍅','🥔','🧅','🍄','🌽','🥬','🧄','🧀','🍞','🥦'];
         add('pan','🍳',50,48,105);
-        add('food','🥚',19,74,62,drag({drop:()=>{if(near('food','pan',95)){state.ingredient=true;set('pan','🍳');set('food','🍳');say('Good! Now turn on the flame.')}else say('Move the ingredient into the pan.')}}));
-        add('fire','🔥',78,76,72,{tap:()=>{if(state.ingredient){set('pan','🍳');set('fire','✨');win()}else say('The pan is empty! Add the ingredient first.')}});
-        add('salt','🧂',20,22,54,drag({drop:()=>say('Salt alone is not the meal!')}));
+        const addIngredient=()=>{
+          const item=ingredients[(state.step+d)%ingredients.length];
+          add('food',item,18+rand(64),76,58,drag({drop:()=>{
+            if(near('food','pan',95)){
+              state.step++;
+              I.food.e.remove();
+              if(state.step>=steps){
+                state.ready=true;
+                say('All '+steps+' ingredients are in! Now turn on the flame.');
+              }else{
+                say('Step '+state.step+' of '+steps+' complete. Add the next ingredient!');
+                addIngredient();
+              }
+            }else say('Move the ingredient into the pan.');
+          }}));
+        };
+        addIngredient();
+        add('fire','🔥',78,76,72,{tap:()=>{if(state.ready){set('pan','🍳');set('fire','✨');win()}else say('The pan needs '+steps+' ingredients first!')}});
+        add('salt','🧂',20,22,54,drag({drop:()=>say('That is only a seasoning!')}));
+        for(let i=0;i<Math.min(10,d);i++){
+          add('spice'+i,['🧂','🥄','🍽️','🥤'][i%4],8+rand(84),12+rand(70),34,{tap:wrong});
+        }
       }
     },
     {
@@ -464,9 +510,22 @@ function gen(n){
           {q:'What has a neck but no head?',a:'🍾',o:['🧣','🍾','🧠','🪑']},
           {q:'What goes up but never comes down?',a:'AGE',o:['AGE','🎈','🪁','🛗']}
         ];
-        const item=riddles[rand(riddles.length)];
-        $('q').textContent=item.q;
-        mix([...item.o]).forEach((value,i)=>add('riddle'+i,value,20+i*20,66,64,{tap:value===item.a?()=>win():wrong}));
+        const rounds=Math.min(8,1+Math.floor(Math.log2(d+1)));
+        let round=0;
+        const ask=()=>{
+          const item=riddles[rand(riddles.length)];
+          $('q').textContent='Riddle '+(round+1)+'/'+rounds+': '+item.q;
+          for(let i=0;i<4;i++){
+            const id='riddle'+i;
+            if(I[id]&&I[id].e.isConnected)I[id].e.remove();
+          }
+          mix([...item.o]).forEach((value,i)=>add('riddle'+i,value,20+i*20,66,64,{tap:value===item.a?()=>{
+            round++;
+            if(round>=rounds)win();
+            else ask();
+          }:wrong}));
+        };
+        ask();
       }
     },
     {
@@ -479,9 +538,22 @@ function gen(n){
           {q:'Which tool tells the temperature?',a:'🌡️',o:['⏰','🧭','🌡️','🔦']},
           {q:'Which object can light up a dark room?',a:'🔦',o:['🪞','🔦','🧦','🪶']}
         ];
-        const item=choices[rand(choices.length)];
-        $('q').textContent=item.q;
-        mix([...item.o]).forEach((value,i)=>add('choice'+i,value,20+i*20,65,65,{tap:value===item.a?()=>win():wrong}));
+        const rounds=Math.min(8,1+Math.floor(Math.log2(d+1)));
+        let round=0;
+        const ask=()=>{
+          const item=choices[rand(choices.length)];
+          $('q').textContent='Challenge '+(round+1)+'/'+rounds+': '+item.q;
+          for(let i=0;i<4;i++){
+            const id='choice'+i;
+            if(I[id]&&I[id].e.isConnected)I[id].e.remove();
+          }
+          mix([...item.o]).forEach((value,i)=>add('choice'+i,value,20+i*20,65,65,{tap:value===item.a?()=>{
+            round++;
+            if(round>=rounds)win();
+            else ask();
+          }:wrong}));
+        };
+        ask();
       }
     },
     {
@@ -525,7 +597,7 @@ function win(){if(done)return;done=true;mood('wow');party();beep(523,659,784,104
   setTimeout(()=>{const w=document.createElement('div');w.id='win';w.style.display='flex';w.innerHTML=momo('wow')+'<div>🎉 Brilliant!'+(first?'<br>+10 coins':'')+'<br>Level '+(S.lv+2)+' is waiting…</div><button>Next level →</button>';
     w.querySelector('button').onclick=()=>load(S.lv+1);st.appendChild(w)},700)}
 function head(){$('lv').textContent='Level '+(S.lv+1);$('coin').innerHTML='<svg class="ic" viewBox="0 0 32 32" fill="#ffd23f" stroke="#0b3b4a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3C9 3 5 14 5 19a11 10 0 0 0 22 0C27 14 23 3 16 3z"/></svg> '+S.coin;$('prev').disabled=!S.lv;$('next').disabled=S.lv>=Math.min(S.max,L.length-1)}
-function load(n){ensure(n);timers.forEach(clearInterval);timers=[];st.onpointerdown=st.onpointermove=null;$('coin').onclick=null;S.lv=n;isDaily=false;st.className=(n+1)%5?'':(n+1)%10?'wob':'disco';done=false;I={};st.innerHTML='';st.style.background='';say('');$('q').textContent=L[n].q;save();head();L[n].go();mood('happy');if(!st.className)say('Mind Blowing: '+(STORY[n]||['Another page, another puzzle!','I drew this one myself.','You can do it, friend!','Hmm, even I am confused.'][n%4]));if(n>=40){let left=Math.max(8,40-(n-40)*.18);$('lv').textContent='Level '+(n+1)+' · ⏱'+Math.ceil(left);every(()=>{if(done)return;left-=1;$('lv').textContent='Level '+(n+1)+' · ⏱'+Math.ceil(left);if(left<=0){load(n);say('Time up! Try again.')}},1000)}if(n===10)say('New chapter: Desi Tricks! 🇮🇳');if(st.className)say('🤪 CRAZY LEVEL! Everything is shaking!')}
+function load(n){ensure(n);timers.forEach(clearInterval);timers=[];st.onpointerdown=st.onpointermove=null;$('coin').onclick=null;S.lv=n;isDaily=false;st.className=(n+1)%5?'':(n+1)%10?'wob':'disco';done=false;I={};st.innerHTML='';st.style.background='';say('');$('q').textContent=L[n].q;save();head();L[n].go();mood('happy');if(!st.className)say('Mind Blowing: '+(STORY[n]||['Another page, another puzzle!','I drew this one myself.','You can do it, friend!','Hmm, even I am confused.'][n%4]));if(n>=18){let left=Math.max(8,42-(n-18)*.12);$('lv').textContent='Level '+(n+1)+' · ⏱'+Math.ceil(left);every(()=>{if(done)return;left-=1;$('lv').textContent='Level '+(n+1)+' · ⏱'+Math.ceil(left);if(left<=0){load(n);say('Time up! Try again.')}},1000)}if(n===10)say('New chapter: Desi Tricks! 🇮🇳');if(st.className)say('🤪 CRAZY LEVEL! Everything is shaking!')}
 $('prev').onclick=()=>load(S.lv-1);$('next').onclick=()=>load(S.lv+1);$('redo').onclick=()=>load(S.lv);
 $('hint').onclick=()=>{if(!S.used.includes(S.lv)){if(S.coin<10)return say('Out of coins!');S.coin-=10;S.used.push(S.lv);save();head()}say(L[S.lv].h)};
 const ROOSTER='mind-blowing.webp';
