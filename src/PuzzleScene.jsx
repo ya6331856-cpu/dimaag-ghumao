@@ -76,7 +76,7 @@ function DrummerScene({ birdSelected, solved, onAction }) {
           <path d="M424 356l2 11m22-15 2 11m22-15 2 11" stroke="#222" strokeWidth="3"/>
         </g>
       </g>
-      <g className={"bird-target " + (solved ? "bird-done" : "")} onClick={() => onAction("drum")}>
+      <g className={"bird-target " + (solved ? "bird-done" : "")} onClick={() => onAction("bird")}>
         <ellipse cx="286" cy="305" rx="42" ry="37" fill="#278ed7" stroke="#111" strokeWidth="5"/>
         <circle cx="303" cy="292" r="5" fill="#111"/>
         <path d="M321 304l22 8-22 8z" fill="#ffbc35" stroke="#111" strokeWidth="3"/>
@@ -144,14 +144,15 @@ function YoungScene({ removed, onAction }) {
         <path d="M69 361q6-30 40-28h203q32-2 39 30l-14 102q-8 23-33 24H118q-27-2-34-28z" fill="#ed5e8e" stroke="#262626" strokeWidth="6"/>
         <path d="M75 369q12-28 32-24 13 47 29 0 17 44 34 0 17 46 34-1 18 42 34 0 17 44 35 0 18 39 35 0 12-27 37-18" fill="#fff7ed" stroke="#262626" strokeWidth="5"/>
         <path d="M85 419h254M87 448h248" stroke="#f8b4c9" strokeWidth="4"/>
-        <path d="M116 352v-54q0-16 14-16t14 16v54" fill="#159e91" stroke="#222" strokeWidth="5"/>
+        {!removed && <g className="candle-nine" onClick={() => onAction("candle")}>
+          <path d="M116 352v-54q0-16 14-16t14 16v54" fill="#159e91" stroke="#222" strokeWidth="5"/>
+          <path d="M137 285q-13-21 0-35 13 15 0 35" fill="#ffca40" stroke="#222" strokeWidth="3"/>
+          <text x="130" y="341" fontSize="54" textAnchor="middle" fontWeight="900" fill="#f6fff2">9</text>
+          <rect x="101" y="247" width="62" height="108" fill="transparent"/>
+        </g>}
         <path d="M248 352v-54q0-16 14-16t14 16v54" fill="#159e91" stroke="#222" strokeWidth="5"/>
-        <path d="M137 285q-13-21 0-35 13 15 0 35m132 0q-13-21 0-35 13 15 0 35" fill="#ffca40" stroke="#222" strokeWidth="3"/>
-        <text x="130" y="341" fontSize="54" textAnchor="middle" fontWeight="900" fill="#f6fff2">9</text>
-        {removed ? null : <text x="262" y="341" fontSize="54" textAnchor="middle" fontWeight="900" fill="#f6fff2">1</text>}
-        <g className="candle-nine" onClick={() => onAction("candle")}>
-          {!removed && <rect x="101" y="247" width="62" height="108" fill="transparent"/>}
-        </g>
+        <path d="M269 285q-13-21 0-35 13 15 0 35" fill="#ffca40" stroke="#222" strokeWidth="3"/>
+        <text x="262" y="341" fontSize="54" textAnchor="middle" fontWeight="900" fill="#f6fff2">1</text>
       </g>
       <g>
         <path d="M412 190q-32-80 46-104 65-20 106 39 35 51-7 105l-4 20H427z" fill="#b7b8b9" stroke="#222" strokeWidth="6"/>
