@@ -1,5 +1,142 @@
 import React from "react";
 
+function ResultMark({ x, y, correct }) {
+  return (
+    <g transform={`translate(${x} ${y})`} pointerEvents="none">
+      {correct ? (
+        <g>
+          <path d="M-35 0l23 23 49-54" fill="none" stroke="#101010" strokeWidth="24" strokeLinecap="round" strokeLinejoin="round" opacity=".9" />
+          <path d="M-35 0l23 23 49-54" fill="none" stroke="#42d957" strokeWidth="17" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      ) : (
+        <g>
+          <path d="M-29-29l58 58M29-29l-58 58" stroke="#111" strokeWidth="25" strokeLinecap="round" />
+          <path d="M-29-29l58 58M29-29l-58 58" stroke="#e32828" strokeWidth="17" strokeLinecap="round" />
+        </g>
+      )}
+    </g>
+  );
+}
+
+function AnimalsScene({ selected, solved, onAction }) {
+  return (
+    <svg className="scene-svg animals-scene" viewBox="0 0 620 560" role="img" aria-label="Elephant, lion, mouse, zebra and sloth. Tap the biggest shape.">
+      <ellipse cx="310" cy="490" rx="275" ry="18" fill="#b8b2a6" opacity=".22" />
+      <g className="animal-target" onClick={() => onAction("animal", "elephant")}>
+        <ellipse cx="155" cy="235" rx="68" ry="48" fill="#8eb5d4" stroke="#171717" strokeWidth="5"/>
+        <circle cx="104" cy="192" r="31" fill="#91b7d5" stroke="#171717" strokeWidth="5"/>
+        <circle cx="105" cy="192" r="17" fill="#e6a9b0" stroke="#171717" strokeWidth="3"/>
+        <circle cx="174" cy="191" r="29" fill="#8eb5d4" stroke="#171717" strokeWidth="5"/>
+        <path d="M178 190q-3 54 18 67 18 13 12-8l-8-34q-2-20-14-25" fill="#91b7d5" stroke="#171717" strokeWidth="5"/>
+        <circle cx="129" cy="216" r="5" fill="#171717"/>
+        <path d="M107 273v37m49-33v36m32-37v33" stroke="#171717" strokeWidth="11" strokeLinecap="round"/>
+        <path d="M90 231q-24 9-19 27" stroke="#171717" strokeWidth="4" fill="none"/>
+        {selected === "elephant" && <ResultMark x={152} y={210} correct={solved}/>}
+        <rect x="66" y="154" width="150" height="166" fill="transparent"/>
+      </g>
+
+      <g className="animal-target" onClick={() => onAction("animal", "lion")}>
+        <ellipse cx="430" cy="303" rx="120" ry="105" fill="#f69b36" stroke="#171717" strokeWidth="6"/>
+        <path d="M361 376q-10 72 0 105h36l12-72m75-30q16 43 11 103h-35l-17-73" fill="#e9a35f" stroke="#171717" strokeWidth="6"/>
+        <ellipse cx="432" cy="261" rx="79" ry="78" fill="#ffc36d" stroke="#171717" strokeWidth="5"/>
+        <path d="M369 226q-13-45 22-51 29-7 40 18 23-40 57-20 26 17 10 50-25-13-56-2-39-16-73 5z" fill="#f2a34c" stroke="#171717" strokeWidth="4"/>
+        <circle cx="405" cy="257" r="7" fill="#171717"/><circle cx="461" cy="257" r="7" fill="#171717"/>
+        <ellipse cx="433" cy="279" rx="13" ry="9" fill="#28201c"/>
+        <path d="M433 288v16m0 0q-13 13-25 0m25 0q13 13 25 0" fill="none" stroke="#171717" strokeWidth="4" strokeLinecap="round"/>
+        <path d="M381 245l-26-6m26 17-28 3m123-14 29-6m-29 17 29 3" stroke="#fff0d0" strokeWidth="3" strokeLinecap="round"/>
+        <path d="M546 324q38 6 27 33-10 18-25 6" fill="none" stroke="#171717" strokeWidth="5"/>
+        {selected === "lion" && <ResultMark x={473} y={280} correct={solved}/>}
+        <rect x="300" y="165" width="285" height="340" fill="transparent"/>
+      </g>
+
+      <g className="animal-target" onClick={() => onAction("animal", "mouse")}>
+        <ellipse cx="105" cy="374" rx="32" ry="22" fill="#c9b9b4" stroke="#171717" strokeWidth="4"/>
+        <circle cx="83" cy="351" r="13" fill="#d7bcb7" stroke="#171717" strokeWidth="3"/>
+        <circle cx="110" cy="348" r="13" fill="#d7bcb7" stroke="#171717" strokeWidth="3"/>
+        <circle cx="83" cy="351" r="6" fill="#ef9fa6"/><circle cx="110" cy="348" r="6" fill="#ef9fa6"/>
+        <circle cx="121" cy="372" r="3.5" fill="#171717"/>
+        <path d="M76 392q-33 8-26 24" fill="none" stroke="#171717" strokeWidth="3"/>
+        <path d="M138 378h21l10 7" stroke="#e5b53a" strokeWidth="9" strokeLinecap="round"/>
+        {selected === "mouse" && <ResultMark x={106} y={368} correct={solved}/>}
+        <rect x="48" y="330" width="125" height="95" fill="transparent"/>
+      </g>
+
+      <g className="animal-target" onClick={() => onAction("animal", "zebra")}>
+        <ellipse cx="190" cy="467" rx="70" ry="34" fill="#f4f1e8" stroke="#171717" strokeWidth="5"/>
+        <path d="M139 446l-13 43m34-48-8 61m35-62 8 63m28-58 18 46" stroke="#171717" strokeWidth="9"/>
+        <path d="M240 451q20-47 46-27l-10 52-29 15z" fill="#f4f1e8" stroke="#171717" strokeWidth="5"/>
+        <path d="M250 435l26 18m-31-2 25 17" stroke="#171717" strokeWidth="7"/>
+        <path d="M144 492v34m36-22v22m33-22v22" stroke="#171717" strokeWidth="9" strokeLinecap="round"/>
+        <path d="M121 526h22m25 0h21m34 0h18" stroke="#171717" strokeWidth="6" strokeLinecap="round"/>
+        <path d="M279 430q20-11 20 8" fill="none" stroke="#171717" strokeWidth="4"/>
+        {selected === "zebra" && <ResultMark x={200} y={464} correct={solved}/>}
+        <rect x="112" y="410" width="193" height="128" fill="transparent"/>
+      </g>
+
+      <g className="animal-target" onClick={() => onAction("animal", "sloth")}>
+        <path d="M360 392h207" stroke="#784c2d" strokeWidth="17" strokeLinecap="round"/>
+        <path d="M388 392l-13-23m120 23 13-22" stroke="#4e7c3e" strokeWidth="8" strokeLinecap="round"/>
+        <path d="M450 398q-2 32 10 45l-10 41q-9 15-30 9-22-7-10-26l18-36-9-23z" fill="#a17853" stroke="#171717" strokeWidth="5"/>
+        <circle cx="429" cy="459" r="27" fill="#b58c69" stroke="#171717" strokeWidth="4"/>
+        <path d="M409 452q18-15 39 1m-33 13q15 11 27 0" stroke="#171717" strokeWidth="3" fill="none"/>
+        <path d="M451 412q31 3 43 25" stroke="#171717" strokeWidth="12" strokeLinecap="round"/>
+        <path d="M471 431q17 19 30 4" stroke="#a17853" strokeWidth="11" strokeLinecap="round"/>
+        <path d="M420 489q-13 14-26 3m47 4q14 14 27 1" stroke="#171717" strokeWidth="8" strokeLinecap="round"/>
+        {selected === "sloth" && <ResultMark x={430} y={459} correct={solved}/>}
+        <rect x="370" y="370" width="202" height="180" fill="transparent"/>
+      </g>
+    </svg>
+  );
+}
+
+function FlowerScene({ bloomed, onAction }) {
+  return (
+    <svg className="scene-svg flower-scene" viewBox="0 0 620 560" role="img" aria-label="A flower under a rain cloud. Tap the blue cloud to make it bloom.">
+      <g className="cloud-target" onClick={() => onAction("cloud")}>
+        <g stroke="#171717" strokeWidth="5" strokeLinejoin="round">
+          <path d="M92 177q-27-30 7-57 18-14 38-4 6-48 56-52 41-2 57 35 44-42 87 2 43-24 76 8 50 1 47 46-2 40-47 40H136q-47-1-44-38z" fill="#8dd8f5"/>
+          <path d="M177 193q-25-22-1-47 16-16 40-8 10-34 44-34 33 0 47 29 30-18 55 6 37-2 43 28 4 28-30 31H205q-19 0-28-5z" fill="#d0e9f4"/>
+        </g>
+        <path d="M124 140q20-17 37-7m116-45q24-9 42 12m61 22q25-5 33 18" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" opacity=".8"/>
+        <rect x="75" y="55" width="470" height="165" fill="transparent"/>
+      </g>
+
+      {bloomed && (
+        <g className="rain-drops" stroke="#4aaee4" strokeWidth="7" strokeLinecap="round">
+          <path d="M190 240l-8 22m72-18-8 23m80-27-7 22m78-18-8 22m-44 7-8 22"/>
+        </g>
+      )}
+
+      <g>
+        <path d="M310 455q0-90 2-179" stroke="#287b3c" strokeWidth="12" strokeLinecap="round"/>
+        <path d="M308 361q-63-62-78-12 20 42 78 36m6-50q60-61 76-12-21 42-76 36" fill="#5cae4e" stroke="#171717" strokeWidth="5"/>
+        {bloomed ? (
+          <g className="bloom">
+            <g fill="#ff7b9b" stroke="#171717" strokeWidth="4">
+              <ellipse cx="311" cy="259" rx="22" ry="43"/>
+              <ellipse cx="311" cy="259" rx="22" ry="43" transform="rotate(60 311 259)"/>
+              <ellipse cx="311" cy="259" rx="22" ry="43" transform="rotate(120 311 259)"/>
+              <ellipse cx="311" cy="259" rx="22" ry="43" transform="rotate(180 311 259)"/>
+              <ellipse cx="311" cy="259" rx="22" ry="43" transform="rotate(240 311 259)"/>
+              <ellipse cx="311" cy="259" rx="22" ry="43" transform="rotate(300 311 259)"/>
+            </g>
+            <circle cx="311" cy="259" r="20" fill="#ffcf46" stroke="#171717" strokeWidth="4"/>
+          </g>
+        ) : (
+          <g>
+            <path d="M293 260q-23-34 4-51 29-14 35 16 4 29-20 39z" fill="#ed607c" stroke="#171717" strokeWidth="5"/>
+            <path d="M299 255q-9-22 7-31" fill="none" stroke="#ffa9b8" strokeWidth="4"/>
+          </g>
+        )}
+        <path d="M239 449h142l-15 83q-5 18-22 18h-68q-17 0-22-18z" fill="#66c3d8" stroke="#171717" strokeWidth="6"/>
+        <path d="M230 450h160v22H230z" fill="#8dd7e2" stroke="#171717" strokeWidth="6"/>
+        <path d="M258 482h104" stroke="#a3e1e8" strokeWidth="5" strokeLinecap="round"/>
+      </g>
+      <text x="310" y="550" fontSize="17" textAnchor="middle" fill="#536e78">{bloomed ? "A BEAUTIFUL BLOOM!" : "TAP THE CLOUD"}</text>
+    </svg>
+  );
+}
+
 function NumbersScene({ values, onAction }) {
   return (
     <div className="number-board" aria-label="Number buttons">
@@ -262,6 +399,10 @@ function MathScene({ solved, onAction }) {
 
 export default function PuzzleScene({ level, progress, onAction }) {
   switch (level.kind) {
+    case "animals":
+      return <AnimalsScene selected={progress.wrongAnimal} solved={progress.solved} onAction={onAction} />;
+    case "flower":
+      return <FlowerScene bloomed={progress.bloomed} onAction={onAction} />;
     case "numbers":
       return <NumbersScene values={progress.numbers || []} onAction={onAction} />;
     case "drummer":
