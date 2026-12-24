@@ -269,9 +269,10 @@ function gen(n){
       h:'Numbers matter here, not how large they are drawn.',
       go(){
         const values=nums(Math.min(12,4+Math.floor(d*.35)));
-        const sizes=mix(values.map((_,i)=>Math.max(24,28+i*5)));
+        const sizes=mix(values.map((_,i)=>Math.max(24,Math.min(58,28+i*4))));
         const goal=values.indexOf(Math.max(...values));
-        values.forEach((value,i)=>add('v'+i,String(value),18+(i%3)*32,23+Math.floor(i/3)*38,sizes[i],{tap:i===goal?()=>win():wrong}));
+        const cols=Math.ceil(Math.sqrt(values.length)),rows=Math.ceil(values.length/cols);
+        values.forEach((value,i)=>add('v'+i,String(value),(i%cols+.5)*100/cols,12+(Math.floor(i/cols)+.5)*76/rows,sizes[i],{tap:i===goal?()=>win():wrong}));
       }
     },
     {
@@ -524,7 +525,7 @@ function win(){if(done)return;done=true;mood('wow');party();beep(523,659,784,104
   setTimeout(()=>{const w=document.createElement('div');w.id='win';w.style.display='flex';w.innerHTML=momo('wow')+'<div>🎉 Brilliant!'+(first?'<br>+10 coins':'')+'<br>Level '+(S.lv+2)+' is waiting…</div><button>Next level →</button>';
     w.querySelector('button').onclick=()=>load(S.lv+1);st.appendChild(w)},700)}
 function head(){$('lv').textContent='Level '+(S.lv+1);$('coin').innerHTML='<svg class="ic" viewBox="0 0 32 32" fill="#ffd23f" stroke="#0b3b4a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3C9 3 5 14 5 19a11 10 0 0 0 22 0C27 14 23 3 16 3z"/></svg> '+S.coin;$('prev').disabled=!S.lv;$('next').disabled=S.lv>=Math.min(S.max,L.length-1)}
-function load(n){ensure(n);timers.forEach(clearInterval);timers=[];st.onpointerdown=st.onpointermove=null;$('coin').onclick=null;S.lv=n;isDaily=false;st.className=(n+1)%5?'':(n+1)%10?'wob':'disco';done=false;I={};st.innerHTML='';st.style.background='';say('');$('q').textContent=L[n].q;save();head();L[n].go();mood('happy');if(!st.className)say('Mind Blowing: '+(STORY[n]||['Another page, another puzzle!','I drew this one myself.','You can do it, friend!','Hmm, even I am confused.'][n%4]));if(n>=40&&(n-18)%8!==6){let left=Math.max(8,40-(n-40)*.18);$('lv').textContent='Level '+(n+1)+' · ⏱'+Math.ceil(left);every(()=>{if(done)return;left-=1;$('lv').textContent='Level '+(n+1)+' · ⏱'+Math.ceil(left);if(left<=0){load(n);say('Time up! Try again.')}},1000)}if(n===10)say('New chapter: Desi Tricks! 🇮🇳');if(st.className)say('🤪 CRAZY LEVEL! Everything is shaking!')}
+function load(n){ensure(n);timers.forEach(clearInterval);timers=[];st.onpointerdown=st.onpointermove=null;$('coin').onclick=null;S.lv=n;isDaily=false;st.className=(n+1)%5?'':(n+1)%10?'wob':'disco';done=false;I={};st.innerHTML='';st.style.background='';say('');$('q').textContent=L[n].q;save();head();L[n].go();mood('happy');if(!st.className)say('Mind Blowing: '+(STORY[n]||['Another page, another puzzle!','I drew this one myself.','You can do it, friend!','Hmm, even I am confused.'][n%4]));if(n>=40){let left=Math.max(8,40-(n-40)*.18);$('lv').textContent='Level '+(n+1)+' · ⏱'+Math.ceil(left);every(()=>{if(done)return;left-=1;$('lv').textContent='Level '+(n+1)+' · ⏱'+Math.ceil(left);if(left<=0){load(n);say('Time up! Try again.')}},1000)}if(n===10)say('New chapter: Desi Tricks! 🇮🇳');if(st.className)say('🤪 CRAZY LEVEL! Everything is shaking!')}
 $('prev').onclick=()=>load(S.lv-1);$('next').onclick=()=>load(S.lv+1);$('redo').onclick=()=>load(S.lv);
 $('hint').onclick=()=>{if(!S.used.includes(S.lv)){if(S.coin<10)return say('Out of coins!');S.coin-=10;S.used.push(S.lv);save();head()}say(L[S.lv].h)};
 const ROOSTER='mind-blowing.webp';
