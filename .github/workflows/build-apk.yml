@@ -31,6 +31,17 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Validate embedded game JavaScript
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const match = html.match(/<script[^>]*>([\\s\\S]*?)<\\/script>/i);
+          if (!match) throw new Error('Game JavaScript block not found');
+          fs.writeFileSync('/tmp/mind-blowing-game.js', match[1]);
+          NODE
+          node --check /tmp/mind-blowing-game.js
+
       - name: Package the uploaded game without editing it
         run: |
           mkdir -p app/src/main/assets
