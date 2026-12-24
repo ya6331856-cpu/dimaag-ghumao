@@ -73,10 +73,14 @@ function App() {
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
   }, [save]);
 
+  useEffect(function () {
+    if (!toast) return undefined;
+    const timer = window.setTimeout(function () { setToast(""); }, 2300);
+    return function () { window.clearTimeout(timer); };
+  }, [toast]);
+
   function notify(message) {
     setToast(message);
-    window.clearTimeout(notify.timer);
-    notify.timer = window.setTimeout(function () { setToast(""); }, 2300);
   }
 
   function goTo(nextPage) {
@@ -283,12 +287,12 @@ function App() {
   return (
     <div className="app-shell">
       <div className="ambient ambient-a" /><div className="ambient ambient-b" />
-      <Header />
+      {Header()}
       <main className="main-content">
-        {page === "home" && <HomePage />}
-        {page === "play" && <PlayPage />}
-        {page === "levels" && <LevelsPage />}
-        {page === "settings" && <SettingsPage />}
+        {page === "home" && HomePage()}
+        {page === "play" && PlayPage()}
+        {page === "levels" && LevelsPage()}
+        {page === "settings" && SettingsPage()}
       </main>
       <nav className="bottom-nav" aria-label="Main navigation">
         <button className={page === "home" ? "active" : ""} onClick={() => goTo("home")}><span>⌂</span><small>Home</small></button>
