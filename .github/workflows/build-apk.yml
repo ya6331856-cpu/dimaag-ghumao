@@ -1,4 +1,4 @@
-name: Build Rocky Beach Brain APK
+name: Build Mind Blowing APK
 
 on:
   push:
@@ -37,9 +37,10 @@ jobs:
           mkdir -p app/src/main/java/com/rocky/beachbrain
           mkdir -p app/src/main/res/mipmap-xxxhdpi
           cp index.html app/src/main/assets/index.html
+          cp mind-blowing.webp app/src/main/assets/mind-blowing.webp
           cp MainActivity.java app/src/main/java/com/rocky/beachbrain/MainActivity.java
           cp AndroidManifest.xml app/src/main/AndroidManifest.xml
-          cp ic_launcher.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          cp mind-blowing.webp app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp
           sha256sum index.html app/src/main/assets/index.html
 
       - name: Build debug APK
@@ -48,7 +49,7 @@ jobs:
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: rocky-beach-brain-apk
+          name: mind-blowing-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
