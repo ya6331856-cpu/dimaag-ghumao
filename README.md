@@ -1,14 +1,16 @@
 # Dimaag Ghumao 🧠
 
-An offline-first Hindi brain-puzzle game. The starter build uses React + Vite and stores coins and level progress on the player's device.
+A mobile-first Hindi puzzle game designed as an offline-first Android app.
 
-## Current starter build
-- Game title: Dimaag Ghumao
-- Supplied puzzle: Level 14 of 2,000
-- Starting coins: 170
-- Device-local progress using `localStorage`
-- No login or Supabase dependency
-- Mobile-first layout prepared for a future Android wrapper with Capacitor
+## Included in this starter
+- Home screen, current puzzle screen, level map and settings
+- Supplied Level 14 riddle (🛺)
+- Starting state from the supplied game file: Level 14 and 170 coins
+- Local progress and coin saving on the device
+- Optional generated sound effects and small UI animations
+- PWA manifest and service-worker shell caching
+- Capacitor configuration for a later Android wrapper
+- GitHub Actions production build check on pushes to `main`
 
 ## Run locally
 ```bash
@@ -22,16 +24,18 @@ npm run build
 npm run preview
 ```
 
-## Android wrapper (later build step)
+## Android build (next release stage)
 ```bash
-npm install
 npx cap add android
 npm run build
 npx cap sync android
 npx cap open android
 ```
 
-Android signing and Play Store release setup will be added after gameplay and level content are ready.
+Android signing, app bundle generation and Play Store release configuration are not included yet.
 
-## Content status
-The uploaded source file contains the Level 14 riddle only. The app structure can support 2,000 levels, but missing levels have not been invented or filled with placeholder questions.
+## Puzzle content status
+The uploaded source contains the Level 14 riddle only. The level map is sized for 2,000 levels, but the other puzzle texts and verified answers still need to be added. Earlier levels are represented as completed to match the supplied Level 14 starting point; their original question text was not present in the upload.
+
+## Backend
+Supabase is not used in this version. Coins and progress are stored locally on the device. Cloud backup, accounts and online leaderboards can be considered later.
