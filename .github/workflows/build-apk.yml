@@ -1,0 +1,54 @@
+name: Build Rocky Beach Brain APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout uploaded game
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Package the uploaded game without editing it
+        run: |
+          mkdir -p app/src/main/assets
+          mkdir -p app/src/main/java/com/rocky/beachbrain
+          mkdir -p app/src/main/res/mipmap-xxxhdpi
+          cp index.html app/src/main/assets/index.html
+          cp MainActivity.java app/src/main/java/com/rocky/beachbrain/MainActivity.java
+          cp AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cp ic_launcher.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          sha256sum index.html app/src/main/assets/index.html
+
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rocky-beach-brain-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
