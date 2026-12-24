@@ -1,4 +1,4 @@
-const CACHE_NAME = "dimaag-ghumao-shell-v1";
+const CACHE_NAME = "dimaag-ghumao-shell-v2";
 const SHELL_FILES = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
