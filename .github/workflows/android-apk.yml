@@ -8,6 +8,7 @@ permissions:
 jobs:
   android-debug:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
