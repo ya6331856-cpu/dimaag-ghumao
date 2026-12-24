@@ -21,6 +21,15 @@ const blankProgress = () => ({
   calmFruits: [],
 });
 
+function readProgress() {
+  try {
+    const value = JSON.parse(localStorage.getItem(SAVE_KEY + "-progress") || "{}");
+    return value && typeof value === "object" ? value : {};
+  } catch {
+    return {};
+  }
+}
+
 function readSave() {
   try {
     const value = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
@@ -72,7 +81,7 @@ function playSound(type = "tap") {
 
 export default function App() {
   const [save, setSave] = useState(readSave);
-  const [progressByLevel, setProgressByLevel] = useState({});
+  const [progressByLevel, setProgressByLevel] = useState(readProgress);
   const [hintOpen, setHintOpen] = useState(false);
   const [modal, setModal] = useState("");
   const [notice, setNotice] = useState("");
@@ -86,6 +95,10 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(SAVE_KEY, JSON.stringify(save));
   }, [save]);
+
+  useEffect(() => {
+    localStorage.setItem(SAVE_KEY + "-progress", JSON.stringify(progressByLevel));
+  }, [progressByLevel]);
 
   useEffect(() => {
     if (!notice) return undefined;
@@ -215,6 +228,7 @@ export default function App() {
     if (!window.confirm("Kya tum apni saved progress reset karna chahte ho?")) return;
     setSave(DEFAULT_SAVE);
     setProgressByLevel({});
+    localStorage.removeItem(SAVE_KEY + "-progress");
     setHintOpen(false);
     setModal("");
     setNotice("Game reset ho gaya.");
