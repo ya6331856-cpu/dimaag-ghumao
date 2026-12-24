@@ -238,7 +238,7 @@ function gen(n){
   };
   const options=answer=>{
     const choices=new Set([answer]);
-    const spread=10+d*5;
+    const spread=Math.max(3,22-Math.floor(d*.55));
     while(choices.size<4){
       const offset=1+rand(spread);
       const value=answer+(rand(2)?offset:-offset);
@@ -268,8 +268,8 @@ function gen(n){
       q:'Find the largest value — ignore the symbol size.',
       h:'Numbers matter here, not how large they are drawn.',
       go(){
-        const values=nums(4+Math.min(5,d));
-        const sizes=mix(values.map((_,i)=>28+i*7));
+        const values=nums(Math.min(12,4+Math.floor(d*.35)));
+        const sizes=mix(values.map((_,i)=>Math.max(24,28+i*5)));
         const goal=values.indexOf(Math.max(...values));
         values.forEach((value,i)=>add('v'+i,String(value),18+(i%3)*32,23+Math.floor(i/3)*38,sizes[i],{tap:i===goal?()=>win():wrong}));
       }
@@ -284,18 +284,18 @@ function gen(n){
           ['🔑','🗝️'],['🐟','🐬'],['🚗','🚕'],['⭐','🌟']
         ];
         const pair=pairs[rand(pairs.length)];
-        const count=Math.min(60,9+d*2), odd=rand(count);
-        grid(Array.from({length:count},(_,i)=>pair[i===odd?1:0]),count>22?33:44,(_,__,i)=>i===odd?win():wrong());
+        const count=Math.min(81,9+d*2), odd=rand(count);
+        grid(Array.from({length:count},(_,i)=>pair[i===odd?1:0]),count>36?27:count>22?31:42,(_,__,i)=>i===odd?win():wrong());
       }
     },
     {
       q:'Count the frogs hiding among the objects.',
       h:'Only count frogs. Ignore the green objects that look similar.',
       go(){
-        const frogs=3+rand(4+Math.min(20,d));
-        const others=5+rand(5+Math.min(20,d));
+        const frogs=3+rand(4+Math.min(28,d));
+        const others=5+rand(5+Math.min(28,d));
         const list=mix([...Array(frogs).fill('🐸'),...Array.from({length:others},()=>['🥝','🥒','🍀','🐢','🫛'][rand(5)])]);
-        grid(list,32,()=>{});
+        grid(list,list.length>48?25:list.length>30?29:32,()=>{});
         options(frogs);
       }
     },
@@ -321,7 +321,7 @@ function gen(n){
       q:'Tap the numbers in the correct order.',
       h:'Read the direction carefully. Start with the smallest number.',
       go(){
-        const values=nums(4+Math.min(6,d)).map(String);
+        const values=nums(Math.min(16,4+Math.floor(d*.45))).map(String);
         const answer=[...values].sort((a,b)=>Number(a)-Number(b));
         const shown=mix([...values]);
         say('Arrange them from smallest to largest.');
@@ -334,10 +334,10 @@ function gen(n){
       go(){
         const x=50,y=49;
         add('hiddenKey','🔑',x,y,48,{tap:()=>win()});
-        const count=Math.min(40,7+d*2);
+        const count=Math.min(36,7+d),cols=6;
         for(let i=0;i<count;i++){
-          const bx=47+rand(9),by=43+rand(12);
-          add('cover'+i,['📦','🧰','🪵','🎁'][rand(4)],bx,by,68,drag({sx:bx,sy:by,drop:box=>{if(far(box)){box.e.remove();beep(520)}}}));
+          const bx=27+(i%cols)*9,by=26+Math.floor(i/cols)*9;
+          add('cover'+i,['📦','🧰','🪵','🎁'][rand(4)],bx,by,38,drag({sx:bx,sy:by,drop:box=>{if(far(box)){box.e.remove();beep(520)}}}));
         }
       }
     },
@@ -345,11 +345,11 @@ function gen(n){
       q:'Remember the symbols, then repeat the sequence.',
       h:'Watch carefully. The symbols will move before you repeat them.',
       go(){
-        const pool=['🍎','🎈','🔔','🦋','🌙','🍀','🚀','💎','🐚','⚽','🌵','🎲'];
+        const pool=['🍎','🎈','🔔','🦋','🌙','🍀','🚀','💎','🐚','⚽','🌵','🎲','🎸','🎯','🧩','🪁','🐠','🌻','🥁','🔑','🛸','🧸','🍉','🍄'];
         const answer=mix([...pool]).slice(0,Math.min(pool.length,4+d));
         const shown=mix([...answer]);
-        const cols=Math.ceil(Math.sqrt(shown.length));
-        shown.forEach((item,i)=>add('memory'+i,item,(i%cols+.5)*100/cols,20+(Math.floor(i/cols)+.5)*24,48));
+        const cols=Math.ceil(Math.sqrt(shown.length)),rows=Math.ceil(shown.length/cols),size=shown.length>16?27:shown.length>10?33:42;
+        shown.forEach((item,i)=>add('memory'+i,item,(i%cols+.5)*100/cols,10+(Math.floor(i/cols)+.5)*80/rows,size));
         let timer;
         timer=every(()=>{
           clearInterval(timer);
@@ -357,7 +357,7 @@ function gen(n){
           say('Now repeat the original order!');
           inOrder(mix([...answer]),answer);
         },Math.max(1000,2400-d*125));
-        say('Memorise: '+answer.join('  '));
+        say('Memorise the '+answer.length+' symbols in order: '+answer.join(' '));
       }
     },
     {
@@ -395,7 +395,7 @@ function gen(n){
       h:'Memorise the arrows before tapping them.',
       go(){
         const pool=['⬆️','➡️','⬇️','⬅️','↗️','↘️','↙️','↖️'];
-        const answer=Array.from({length:Math.min(24,4+d)},()=>pool[rand(pool.length)]);
+        const answer=Array.from({length:Math.min(32,4+d)},()=>pool[rand(pool.length)]);
         say('Remember: '+answer.join('   '));
         const shown=mix([...answer]);
         let timer;
@@ -410,11 +410,11 @@ function gen(n){
       q:'Find the matching pair. Tap both identical objects.',
       h:'Only one symbol appears exactly twice.',
       go(){
-        const pool=['🍋','🍇','🍉','🍒','🥥','🥑','🍍','🍓','🥕','🌽','🍄','🥨'];
+        const pool=['🍋','🍇','🍉','🍒','🥥','🥑','🍍','🍓','🥕','🌽','🍄','🥨','🍑','🍐','🥝','🍊','🥭','🫐','🥦','🍅','🌶️','🥔','🫒','🧄'];
         const target=pool[rand(pool.length)];
-        const list=mix([target,target,...mix(pool.filter(x=>x!==target)).slice(0,7+Math.min(5,d))]);
+        const list=mix([target,target,...mix(pool.filter(x=>x!==target)).slice(0,7+Math.min(17,d))]);
         let firstIndex=null;
-        grid(list,list.length>12?36:45,(value,_,index)=>{
+        grid(list,list.length>16?27:list.length>12?32:42,(value,_,index)=>{
           if(value!==target){wrong();return}
           if(firstIndex===null){
             firstIndex=index;
@@ -444,10 +444,10 @@ function gen(n){
       q:'How many stars are hidden among the moons?',
       h:'Some symbols are very similar. Count only the five-point stars.',
       go(){
-        const count=4+rand(4+Math.min(20,d));
-        const others=7+rand(7+Math.min(20,d));
+        const count=4+rand(4+Math.min(28,d));
+        const others=7+rand(7+Math.min(28,d));
         const list=mix([...Array(count).fill('⭐'),...Array.from({length:others},()=>['🌙','🌛','🌜','☀️','🌑'][rand(5)])]);
-        grid(list,34,()=>{});
+        grid(list,list.length>48?25:list.length>30?29:33,()=>{});
         options(count);
       }
     },
@@ -524,7 +524,7 @@ function win(){if(done)return;done=true;mood('wow');party();beep(523,659,784,104
   setTimeout(()=>{const w=document.createElement('div');w.id='win';w.style.display='flex';w.innerHTML=momo('wow')+'<div>🎉 Brilliant!'+(first?'<br>+10 coins':'')+'<br>Level '+(S.lv+2)+' is waiting…</div><button>Next level →</button>';
     w.querySelector('button').onclick=()=>load(S.lv+1);st.appendChild(w)},700)}
 function head(){$('lv').textContent='Level '+(S.lv+1);$('coin').innerHTML='<svg class="ic" viewBox="0 0 32 32" fill="#ffd23f" stroke="#0b3b4a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3C9 3 5 14 5 19a11 10 0 0 0 22 0C27 14 23 3 16 3z"/></svg> '+S.coin;$('prev').disabled=!S.lv;$('next').disabled=S.lv>=Math.min(S.max,L.length-1)}
-function load(n){ensure(n);timers.forEach(clearInterval);timers=[];st.onpointerdown=st.onpointermove=null;$('coin').onclick=null;S.lv=n;isDaily=false;st.className=(n+1)%5?'':(n+1)%10?'wob':'disco';done=false;I={};st.innerHTML='';st.style.background='';say('');$('q').textContent=L[n].q;save();head();L[n].go();mood('happy');if(!st.className)say('Mind Blowing: '+(STORY[n]||['Another page, another puzzle!','I drew this one myself.','You can do it, friend!','Hmm, even I am confused.'][n%4]));if(n>=40&&(n-18)%8!==6){let left=Math.max(6,36-Math.floor((n-40)/18));$('lv').textContent='Level '+(n+1)+' · ⏱'+left;every(()=>{if(done)return;$('lv').textContent='Level '+(n+1)+' · ⏱'+(--left);if(left<=0){load(n);say('Time up! Try again.')}},1000)}if(n===10)say('New chapter: Desi Tricks! 🇮🇳');if(st.className)say('🤪 CRAZY LEVEL! Everything is shaking!')}
+function load(n){ensure(n);timers.forEach(clearInterval);timers=[];st.onpointerdown=st.onpointermove=null;$('coin').onclick=null;S.lv=n;isDaily=false;st.className=(n+1)%5?'':(n+1)%10?'wob':'disco';done=false;I={};st.innerHTML='';st.style.background='';say('');$('q').textContent=L[n].q;save();head();L[n].go();mood('happy');if(!st.className)say('Mind Blowing: '+(STORY[n]||['Another page, another puzzle!','I drew this one myself.','You can do it, friend!','Hmm, even I am confused.'][n%4]));if(n>=40&&(n-18)%8!==6){let left=Math.max(8,40-(n-40)*.18);$('lv').textContent='Level '+(n+1)+' · ⏱'+Math.ceil(left);every(()=>{if(done)return;left-=1;$('lv').textContent='Level '+(n+1)+' · ⏱'+Math.ceil(left);if(left<=0){load(n);say('Time up! Try again.')}},1000)}if(n===10)say('New chapter: Desi Tricks! 🇮🇳');if(st.className)say('🤪 CRAZY LEVEL! Everything is shaking!')}
 $('prev').onclick=()=>load(S.lv-1);$('next').onclick=()=>load(S.lv+1);$('redo').onclick=()=>load(S.lv);
 $('hint').onclick=()=>{if(!S.used.includes(S.lv)){if(S.coin<10)return say('Out of coins!');S.coin-=10;S.used.push(S.lv);save();head()}say(L[S.lv].h)};
 const ROOSTER='mind-blowing.webp';
