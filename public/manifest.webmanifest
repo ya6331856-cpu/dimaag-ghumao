@@ -1,10 +1,10 @@
 {
-  "name": "Dimaag Ghumao",
+  "name": "Dimaag Ghumao - Brain Puzzles",
   "short_name": "Dimaag Ghumao",
-  "description": "Hindi brain puzzles",
+  "description": "Illustrated trick puzzle game",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#0b1020",
-  "theme_color": "#111827",
+  "background_color": "#deb184",
+  "theme_color": "#deb184",
   "orientation": "portrait"
 }
