@@ -60,6 +60,7 @@ jobs:
           mkdir -p app/src/main/res/mipmap-xxxhdpi
           cp index.html app/src/main/assets/index.html
           cp mind-blowing.webp app/src/main/assets/mind-blowing.webp
+          cp ic_launcher.png app/src/main/assets/ic_launcher.png
           cp MainActivity.java app/src/main/java/com/ssrayglobal/mindblowing/MainActivity.java
           cp AndroidManifest.xml app/src/main/AndroidManifest.xml
           cp mind-blowing.webp app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp
