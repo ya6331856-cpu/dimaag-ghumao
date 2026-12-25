@@ -1,4 +1,4 @@
-name: Build Mind Blowing APK
+name: Build Mind Blowing Android release
 
 on:
   push:
@@ -31,6 +31,16 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
+      - name: Prepare Play upload key (when repository secrets are configured)
+        env:
+          PLAY_STORE_UPLOAD_KEYSTORE_BASE64: ${{ secrets.PLAY_STORE_UPLOAD_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$PLAY_STORE_UPLOAD_KEYSTORE_BASE64" ]; then
+            echo "$PLAY_STORE_UPLOAD_KEYSTORE_BASE64" | base64 --decode > app/upload-key.jks
+          else
+            echo "Upload key not configured; AAB will be unsigned and cannot be submitted to Play yet."
+          fi
+
       - name: Validate embedded game JavaScript
         run: |
           node - <<'NODE'
@@ -46,22 +56,35 @@ jobs:
       - name: Package the uploaded game without editing it
         run: |
           mkdir -p app/src/main/assets
-          mkdir -p app/src/main/java/com/rocky/beachbrain
+          mkdir -p app/src/main/java/com/ssrayglobal/mindblowing
           mkdir -p app/src/main/res/mipmap-xxxhdpi
           cp index.html app/src/main/assets/index.html
           cp mind-blowing.webp app/src/main/assets/mind-blowing.webp
-          cp MainActivity.java app/src/main/java/com/rocky/beachbrain/MainActivity.java
+          cp MainActivity.java app/src/main/java/com/ssrayglobal/mindblowing/MainActivity.java
           cp AndroidManifest.xml app/src/main/AndroidManifest.xml
           cp mind-blowing.webp app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp
           sha256sum index.html app/src/main/assets/index.html
 
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
+      - name: Build APK and Play Store App Bundle
+        env:
+          PLAY_STORE_UPLOAD_KEYSTORE_BASE64: ${{ secrets.PLAY_STORE_UPLOAD_KEYSTORE_BASE64 }}
+          PLAY_STORE_STORE_PASSWORD: ${{ secrets.PLAY_STORE_STORE_PASSWORD }}
+          PLAY_STORE_KEY_ALIAS: ${{ secrets.PLAY_STORE_KEY_ALIAS }}
+          PLAY_STORE_KEY_PASSWORD: ${{ secrets.PLAY_STORE_KEY_PASSWORD }}
+        run: gradle --no-daemon assembleDebug bundleRelease
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
           name: mind-blowing-apk-api36
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Play Store AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: mind-blowing-play-store-aab
+          path: app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
