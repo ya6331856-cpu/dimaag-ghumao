@@ -1,4 +1,4 @@
-package com.rocky.beachbrain;
+package com.ssrayglobal.mindblowing;
 
 import android.app.Activity;
 import android.content.Intent;
