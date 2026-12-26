@@ -1,1 +1,1 @@
-Build trigger for Mind Blowing signed Android App Bundle validation.
+Build trigger for Mind Blowing 1.0.3 (versionCode 5) responsive layout and rooster mascot fix.
